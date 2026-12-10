@@ -19,11 +19,11 @@ import mido  # noqa: E402
 
 from compas.diagnosticos import ADVERTENCIA, ERROR, INFO  # noqa: E402
 from compas.midi_entrada import (desde_bytes, desde_midi, estimar_tonalidad,  # noqa: E402
-                                 nombre_de_tonica, nombre_valido, tonalidad_de_armadura)
+                                 nombre_de_tonica, tonalidad_de_armadura)
 from compas.midi_salida import a_bytes, a_midi  # noqa: E402
 from compas.ir import Nota  # noqa: E402
 from compas.procesar import procesar  # noqa: E402
-from compas.sintaxis import es_nombre_valido  # noqa: E402
+from compas.sintaxis import es_nombre_valido, nombre_valido  # noqa: E402
 
 PRUEBAS = []
 

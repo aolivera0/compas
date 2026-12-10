@@ -17,7 +17,6 @@ Las pistas importadas terminan en el mismo compás completo, para que el código
 generado no tenga compases incompletos ni pistas de distinta duración.
 """
 import io
-import re
 from collections import defaultdict
 from fractions import Fraction
 from math import floor
@@ -26,15 +25,14 @@ import mido
 
 from .diagnosticos import ADVERTENCIA, ERROR, INFO, Diagnostico
 from .ir import Configuracion, Nota, Pieza, Pista
-from .sintaxis import es_nombre_valido
+from .sintaxis import nombre_sin_repetir, nombre_valido
 from .teoria import (FIGURAS, INSTRUMENTOS, NOMBRES_BEMOLES, NOMBRES_SOSTENIDOS, PPQ,
-                     instrumento_por_programa, normalizar)
+                     instrumento_por_programa)
 
 CANAL_PERCUSION = 9
 REJILLA = FIGURAS["semicorchea"]
 TEMPO_MIDI_POR_DEFECTO = 120        # el estándar MIDI supone 120 negras por minuto
 
-_LETRAS_PROPIAS = set("áéíóúüñ")
 _LETRAS = {"C": "do", "D": "re", "E": "mi", "F": "fa", "G": "sol", "A": "la", "B": "si"}
 
 # Perfiles de Krumhansl y Kessler: qué tanto pertenece cada grado a una tonalidad.
@@ -80,30 +78,6 @@ def estimar_tonalidad(notas):
                 key=lambda c: c[0])
     _, tonica, modo = mejor
     return nombre_de_tonica(tonica, modo), modo
-
-
-# ───────────────────────── Nombres ─────────────────────────
-
-def nombre_valido(texto, respaldo):
-    """'Mano derecha' -> 'mano_derecha'; 'la' -> 'pista_la'; '' -> respaldo."""
-    # Se conservan las letras que Compás admite en nombres (tildes, ñ); las demás
-    # letras con diacrítico pierden el diacrítico (è -> e) y el resto se descarta.
-    limpio = "".join(c if c in _LETRAS_PROPIAS else normalizar(c) for c in (texto or "").lower())
-    limpio = re.sub(r"[\s\-.]+", "_", limpio.strip())
-    limpio = re.sub(r"[^a-z0-9_áéíóúüñ]", "", limpio).strip("_")
-    if not limpio:
-        limpio = respaldo
-    if not es_nombre_valido(limpio):
-        limpio = f"pista_{limpio}"
-    return limpio if es_nombre_valido(limpio) else respaldo
-
-
-def _sin_repetir(nombre, usados):
-    candidato, i = nombre, 2
-    while candidato in usados:
-        candidato, i = f"{nombre}_{i}", i + 1
-    usados.add(candidato)
-    return candidato
 
 
 def _texto_limpio(texto):
@@ -276,7 +250,7 @@ class _Lector:
                     self._diag(INFO, f"el canal {canal + 1} cambia de instrumento; se usa el "
                                      f"primero ({instrumento})")
                 base = nombre_midi if len(por_canal) == 1 else f"{nombre_midi} {instrumento}"
-                nombre = _sin_repetir(nombre_valido(base, instrumento), nombres_usados)
+                nombre = nombre_sin_repetir(nombre_valido(base, instrumento), nombres_usados)
                 pistas.append(Pista(nombre, instrumento, self._cuantizar(crudas)))
         if percusion:
             self._diag(ADVERTENCIA, f"se ignoraron {percusion} nota(s) de percusión (canal 10): "

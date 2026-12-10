@@ -61,7 +61,7 @@ las pruebas.
 | Ruta | Envía | Recibe |
 |---|---|---|
 | `POST /compilar` | `{ "codigo": "..." }` | pieza + `"diagnosticos": [...]` |
-| `POST /generar` | pieza | `{ "codigo": "..." }` |
+| `POST /generar` | pieza | `{ "codigo": "..." }` (`generador.generar(pieza)`: sin patrones, intensidad legible) |
 | `POST /importar` | archivo `.mid` (multipart) | `{ "codigo": "..." }` + pieza + diagnósticos (`midi_entrada.desde_bytes`) |
 | `POST /exportar` | `{ "codigo": "..." }` | archivo `.mid` (`midi_salida.a_bytes`) |
 

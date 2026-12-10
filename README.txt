@@ -28,7 +28,8 @@ El parser ya está generado en compas/generado/. Si se cambia gramatica/Compas.g
     .venv/bin/python -m compas arbol    ejemplos/himno_alegria.cps   # árbol sintáctico
     .venv/bin/python -m compas ir       ejemplos/himno_alegria.cps   # representación intermedia (JSON)
     .venv/bin/python -m compas compilar ejemplos/himno_alegria.cps   # -> himno_alegria.mid
-    .venv/bin/python -m compas importar cancion.mid                  # -> cancion.cps         (pendiente)
+    .venv/bin/python -m compas importar cancion.mid                  # -> cancion.cps con patrones
+    .venv/bin/python -m compas importar cancion.mid --intensidad exacta   # con @n: mismas velocidades
     .venv/bin/python -m compas importar cancion.mid --ir             # IR importada (JSON)
     .venv/bin/python -m compas servidor                              # editor web             (pendiente)
 
@@ -83,7 +84,7 @@ reservados y no pueden usarse como nombres de patrón o de pista.
     compas/procesar.py         sintaxis + constructor + analizador en un solo paso
     compas/midi_salida.py      IR -> MIDI tipo 1
     compas/midi_entrada.py     MIDI -> IR (tipo 0 y 1)
-    compas/generador.py        IR -> código Compás                     (pendiente)
+    compas/generador.py        IR -> código Compás (voces, patrones)
     compas/servidor.py         servidor Flask del editor               (pendiente)
     web/                       editor con piano roll                   (pendiente)
     ejemplos/                  programas de ejemplo

@@ -63,7 +63,7 @@ Cada persona es **dueña** de sus archivos: los demás no los editan sin avisar.
 - [x] **Vie 11** — `midi_entrada`: `.mid` → IR (emparejar note_on/off, convertir PPQ,
       cuantizar, tempo, compás, tonalidad, instrumento, ignorar canal 10).
       **Hito 1:** `python -m compas compilar pruebas/datos/escala.cps` produce un MIDI correcto.
-- [ ] **Sáb 12** — `generador`: IR → código Compás (compases, ligaduras en las barras,
+- [x] **Sáb 12** — `generador`: IR → código Compás (compases, ligaduras en las barras,
       acordes, silencios, figuras, nombres según la tonalidad, omitir duraciones repetidas,
       dinámicas legibles). Luego, detección de compases repetidos → patrones.
 - [ ] **Dom 13** — Prueba de ida y vuelta (`.cps → .mid → .cps → .mid`, mismas notas);

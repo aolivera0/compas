@@ -150,6 +150,38 @@ aplican estas reglas; si hay duda, manda ese par.
   se repite, `…_2`; si queda vacío, el nombre del instrumento.
 - Todas las pistas terminan en el mismo compás completo.
 
+## Generación de código
+
+El generador (`generador.generar`) escribe código que, compilado, da las mismas notas
+que la IR: mismos tiempos y alturas, y en modo `exacta` también las mismas velocidades.
+
+- **Acordes y voces:** las notas con el mismo inicio y la misma duración forman un acorde.
+  Si en una pista hay notas que se pisan sin formar acorde, se reparten en voces (el mínimo
+  posible) y cada voz extra se escribe como otra pista: `piano`, `piano_voz2`, ...
+  Un comentario al inicio del código lo avisa.
+- **Compases:** los huecos se llenan con silencios, partidos en las barras. Una nota que
+  cruza una barra no se parte (una ligadura une duraciones de la misma nota): esa barra se
+  omite y el tramo abarca varios compases.
+- **Duraciones:** una sola figura si existe (`blanca.`); si no, redondas ligadas para lo
+  largo y la suma con menos figuras para el resto (`blanca.~corchea`). La redonda con
+  puntillo solo se usa sola. Se omite la duración igual a la heredada.
+- **Nombres de nota:** con bemoles en las tonalidades de bemoles, salvo la sensible de las
+  menores (`do#` en re menor). Las notas por debajo de `do0` no se pueden escribir y se
+  omiten (comentario).
+- **Tiempos imposibles** (no enteros, o duraciones o silencios de menos de una
+  semicorchea): toda la pieza se ajusta a la rejilla de semicorchea (comentario).
+- **Intensidad:** cada tramo elige una `dinámica` según la mediana de sus velocidades y la
+  conserva mientras sirva. En modo `legible` las notas más fuertes llevan `>` o `^`
+  (las velocidades quedan aproximadas). En modo `exacta` se elige la dinámica que obliga
+  a escribir menos `@n`, y cada nota lleva lo necesario (`>`, `^` o `@n`) para tener su
+  velocidad exacta.
+- **Patrones** (opcional): secuencias de hasta 8 compases que se repiten, en la misma pista
+  o en otras. En cada paso se elige la que más texto ahorra. Si todas las apariciones van
+  seguidas se escribe `repetir n { ... }` en el lugar; si no, un `patrón motivo_N`, y
+  `repetir n { motivo_N }` donde se usa varias veces seguidas. Un patrón no contiene
+  cambios de dinámica, y `repetir` solo agrupa vueltas con la misma dinámica.
+- No se detectan crescendos ni diminuendos: se escriben como cambios de `dinámica` o `@n`.
+
 ## Origen de cada nota
 
 Cada nota guarda la línea, la columna (desde 1) y la longitud del token `ALTURA` donde
