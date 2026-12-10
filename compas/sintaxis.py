@@ -9,6 +9,7 @@ from antlr4 import CommonTokenStream, InputStream
 from antlr4.error.ErrorListener import ErrorListener
 
 from .diagnosticos import ERROR, Diagnostico
+from .teoria import normalizar
 from .generado.CompasLexer import CompasLexer
 from .generado.CompasParser import CompasParser
 
@@ -96,6 +97,33 @@ def es_nombre_valido(nombre):
     lexer.removeErrorListeners()
     tokens = lexer.getAllTokens()
     return len(tokens) == 1 and tokens[0].type == CompasLexer.ID and tokens[0].text == nombre
+
+
+_LETRAS_PROPIAS = set("áéíóúüñ")
+
+
+def nombre_valido(texto, respaldo):
+    """Convierte un texto cualquiera en un nombre de pista o patrón válido:
+    'Mano derecha' -> 'mano_derecha'; 'la' -> 'pista_la'; '' -> respaldo."""
+    # Se conservan las letras que Compás admite en nombres (tildes, ñ); las demás
+    # letras con diacrítico pierden el diacrítico (è -> e) y el resto se descarta.
+    limpio = "".join(c if c in _LETRAS_PROPIAS else normalizar(c) for c in (texto or "").lower())
+    limpio = re.sub(r"[\s\-.]+", "_", limpio.strip())
+    limpio = re.sub(r"[^a-z0-9_áéíóúüñ]", "", limpio).strip("_")
+    if not limpio:
+        limpio = respaldo
+    if not es_nombre_valido(limpio):
+        limpio = f"pista_{limpio}"
+    return limpio if es_nombre_valido(limpio) else respaldo
+
+
+def nombre_sin_repetir(nombre, usados):
+    """Agrega _2, _3, ... si el nombre ya está en `usados` (y lo registra)."""
+    candidato, i = nombre, 2
+    while candidato in usados:
+        candidato, i = f"{nombre}_{i}", i + 1
+    usados.add(candidato)
+    return candidato
 
 
 def parsear(texto):

@@ -75,9 +75,12 @@ def cmd_importar(args):
         print(json.dumps(pieza.a_json(), ensure_ascii=False, indent=2))
         return 0
     from .generador import generar
-    codigo = generar(pieza, detectar_patrones=True, intensidad=args.intensidad)
-    with open(args.salida or args.archivo.rsplit(".", 1)[0] + ".cps", "w", encoding="utf-8") as f:
+    codigo = generar(pieza, detectar_patrones=not args.sin_patrones, intensidad=args.intensidad)
+    ruta = args.salida or args.archivo.rsplit(".", 1)[0] + ".cps"
+    with open(ruta, "w", encoding="utf-8") as f:
         f.write(codigo)
+    patrones = codigo.count("\npatrón ")
+    print(f"{ruta}: {codigo.count(chr(10))} líneas, {patrones} patrón(es)")
     return 0
 
 
@@ -112,7 +115,10 @@ def main(argv=None):
     s = sub.add_parser("importar", help="convierte un archivo MIDI en código Compás")
     s.add_argument("archivo")
     s.add_argument("-o", "--salida")
-    s.add_argument("--intensidad", choices=["legible", "exacta"], default="legible")
+    s.add_argument("--intensidad", choices=["legible", "exacta"], default="legible",
+                   help="legible: dinámicas y acentos; exacta: además @n en cada velocidad")
+    s.add_argument("--sin-patrones", action="store_true",
+                   help="no convierte los compases repetidos en patrones")
     s.add_argument("--ir", action="store_true",
                    help="muestra la representación intermedia en JSON en vez de generar código")
     s.set_defaults(func=cmd_importar)
