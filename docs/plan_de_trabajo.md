@@ -66,9 +66,10 @@ Cada persona es **dueña** de sus archivos: los demás no los editan sin avisar.
 - [x] **Sáb 12** — `generador`: IR → código Compás (compases, ligaduras en las barras,
       acordes, silencios, figuras, nombres según la tonalidad, omitir duraciones repetidas,
       dinámicas legibles). Luego, detección de compases repetidos → patrones.
-- [ ] **Dom 13** — Prueba de ida y vuelta (`.cps → .mid → .cps → .mid`, mismas notas);
-      2 MIDI de dominio público en `ejemplos/midi/` con su `.cps` generado;
-      `empaquetar.sh` que arma el zip; diapositivas de MIDI y pruebas.
+- [ ] **Dom 13** — ~~Prueba de ida y vuelta (`.cps → .mid → .cps → .mid`, mismas notas)~~
+      (hecha, en `probar_generador.py`); 2 MIDI de dominio público en `ejemplos/midi/`
+      (el `.cps` lo genera `empaquetar.sh`); ~~`empaquetar.sh` que arma el zip~~ (hecho);
+      diapositivas de MIDI y pruebas.
 
 ### Persona 3 — Editor web y servidor
 **Archivos:** `compas/servidor.py`, `web/` (todo), `docs/presentacion.*`.
@@ -145,6 +146,11 @@ Zip llamado `Compas_usuario1_usuario2_usuario3.zip` (usuarios UNAL) con:
 5. Presentación (PDF) con: título y autores; introducción (motivación, antecedentes,
    objetivo); propuesta; implementación; pruebas y validación; conclusiones y trabajo
    futuro; referencias
+
+`./empaquetar.sh usuario1 usuario2 usuario3` arma el zip desde el último commit y no lo
+arma si alguna prueba falla o si falta algo de esta lista: la presentación en
+`docs/presentacion.pdf` (en git), MIDI en `ejemplos/midi/`, los integrantes en el README o
+algún "(pendiente)". `./empaquetar.sh -f ...` arma uno de ensayo igual.
 
 ## Presentación (5 min) y demostración (3 min)
 
