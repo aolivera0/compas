@@ -26,6 +26,7 @@ El parser ya está generado en compas/generado/. Si se cambia gramatica/Compas.g
 ------
     .venv/bin/python -m compas revisar  ejemplos/himno_alegria.cps   # busca errores
     .venv/bin/python -m compas arbol    ejemplos/himno_alegria.cps   # árbol sintáctico
+    .venv/bin/python -m compas ir       ejemplos/himno_alegria.cps   # representación intermedia (JSON)
     .venv/bin/python -m compas compilar ejemplos/himno_alegria.cps   # -> himno_alegria.mid   (pendiente)
     .venv/bin/python -m compas importar cancion.mid                  # -> cancion.cps         (pendiente)
     .venv/bin/python -m compas servidor                              # editor web             (pendiente)
@@ -54,7 +55,7 @@ Pruebas:
       [do3 mi3 sol3]:redonda           acorde
       [do3 sol3]:blanca@70             acorde con velocidad para todas sus notas
       silencio:blanca
-      do4>  do4^  do4@90               acento (+20), marcato (+30), velocidad exacta
+      do4>  do4^  do4@90  do4>@90      acento (+20), marcato (+30), velocidad exacta
       repetir 2 { frase }
       crescendo f { frase }            también diminuendo
       transponer(frase, +12)           también retrogradar, invertir, aumentar, disminuir
@@ -75,8 +76,8 @@ reservados y no pueden usarse como nombres de patrón o de pista.
     compas/teoria.py           figuras, alturas, tonalidades, dinámicas, instrumentos
     compas/ir.py               representación intermedia y su formato JSON
     compas/diagnosticos.py     errores y advertencias de todas las etapas
-    compas/constructor_ir.py   visitor: árbol -> IR                    (pendiente)
-    compas/transformaciones.py transponer, retrogradar, ...            (pendiente)
+    compas/constructor_ir.py   visitor: árbol -> IR
+    compas/transformaciones.py transponer, retrogradar, ...
     compas/analizador.py       análisis semántico                      (pendiente)
     compas/midi_salida.py      IR -> MIDI                              (pendiente)
     compas/midi_entrada.py     MIDI -> IR                              (pendiente)

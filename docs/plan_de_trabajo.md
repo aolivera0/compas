@@ -43,11 +43,11 @@ Cada persona es **dueña** de sus archivos: los demás no los editan sin avisar.
 `compas/transformaciones.py`, `compas/analizador.py`, `pruebas/probar_constructor.py`,
 `pruebas/probar_analizador.py`, `pruebas/semantica/`.
 
-- [ ] **Jue 10** — Constructor básico: configuración, pistas, notas, figuras, puntillos,
+- [x] **Jue 10** — Constructor básico: configuración, pistas, notas, figuras, puntillos,
       ligaduras, silencios, acordes, duración heredada.
-- [ ] **Vie 11 (mañana)** — Patrones (con tabla previa y detección de recursión), `repetir`,
+- [x] **Vie 11 (mañana)** — Patrones (con tabla previa y detección de recursión), `repetir`,
       `Origen` de cada nota, barras. **Hito 1:** `escala.cps` produce `escala.json`.
-- [ ] **Vie 11 (tarde)** — Dinámicas, crescendo/diminuendo, acentos, `@n`; las cinco
+- [x] **Vie 11 (tarde)** — Dinámicas, crescendo/diminuendo, acentos, `@n`; las cinco
       transformaciones sobre fragmentos.
 - [ ] **Sáb 12** — Analizador: barras/compases, rango del instrumento, intensidades,
       pistas desiguales, tonalidad, patrones sin usar, configuración repetida. Casos en

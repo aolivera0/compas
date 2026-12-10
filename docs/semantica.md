@@ -5,6 +5,11 @@ de la IR (`compas/constructor_ir.py`), lo **invierte** el generador de código
 (`compas/generador.py`) y lo **verifica** el analizador (`compas/analizador.py`).
 Si alguien necesita cambiar una regla, la cambia aquí primero y avisa al grupo.
 
+Quién reporta cada diagnóstico: el constructor reporta lo que se sabe al leer el código
+(patrones, intensidades, rangos MIDI, configuración, instrumentos, crescendos, pistas
+repetidas). El analizador reporta lo que necesita la pieza completa (barras y compases,
+registro del instrumento, pistas de duración distinta, notas fuera de la tonalidad).
+
 El ejemplo `pruebas/datos/escala.cps` y su IR esperada `pruebas/datos/escala.json`
 aplican estas reglas; si hay duda, manda ese par.
 
@@ -49,6 +54,7 @@ aplican estas reglas; si hay duda, manda ese par.
   1. si tiene `@n` (propio, o del acorde que la contiene): n;
   2. si no: base + acento (`>` +20, `^` +30).
   Siempre se limita a 1..127.
+  Si una nota tiene las dos cosas, se escribe primero la articulación: `do4>@90`.
 - Error: `@0` o `@n` con n > 127.
 - Advertencia: `crescendo` hacia una dinámica más suave o `diminuendo` hacia una más fuerte.
 
