@@ -128,6 +128,28 @@ aplican estas reglas; si hay duda, manda ese par.
   la nota suena hasta que termina la última. Una nota repetida (`do4 do4`) son dos ataques.
 - Cada pista termina en su duración, incluidos los silencios finales.
 
+## Importación de MIDI
+
+- Se aceptan archivos tipo 0 y 1. Tipo 2, archivos dañados o sin notas: error.
+- Una pista de Compás por cada par (pista MIDI, canal). El canal 10 (percusión) se ignora
+  con una advertencia. `note_on` con velocidad 0 cierra la nota; un nuevo ataque de una
+  nota que ya suena cierra la anterior; una nota sin `note_off` termina con su pista
+  (advertencia).
+- Los tiempos pasan a 480 ticks por negra y se ajustan a la rejilla de semicorchea, la
+  figura más corta de Compás (información con cuántas notas se movieron). Una nota más
+  corta que una semicorchea dura una semicorchea. Las velocidades se copian tal cual.
+- Configuración: primer tempo (120 si no hay, como en MIDI), primer compás (4/4) y
+  primera armadura. Si cambian durante la pieza, advertencia y se usa el primero. Sin
+  armadura, la tonalidad se deduce con el algoritmo de Krumhansl-Schmuckler (información).
+- Título: el nombre de la primera pista si no tiene notas, o el de la única pista en un
+  archivo tipo 0. Autor: el texto `Autor: …` que escribe Compás o el `copyright`.
+- Instrumento: por familia General MIDI (`teoria.instrumento_por_programa`); información
+  si el programa no tiene instrumento propio en Compás o si el canal cambia de programa.
+- Nombres de pista: el del archivo, en minúsculas, con `_` en vez de espacios y sin
+  caracteres que Compás no admite; si es palabra clave o nombre de nota, `pista_…`; si
+  se repite, `…_2`; si queda vacío, el nombre del instrumento.
+- Todas las pistas terminan en el mismo compás completo.
+
 ## Origen de cada nota
 
 Cada nota guarda la línea, la columna (desde 1) y la longitud del token `ALTURA` donde

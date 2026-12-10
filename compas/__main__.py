@@ -5,6 +5,7 @@
     python -m compas ir       ejemplos/himno_alegria.cps
     python -m compas compilar ejemplos/himno_alegria.cps -o himno.mid
     python -m compas importar cancion.mid -o cancion.cps
+    python -m compas importar cancion.mid --ir
     python -m compas servidor
 """
 import argparse
@@ -65,10 +66,15 @@ def cmd_compilar(args):
 
 
 def cmd_importar(args):
-    from .generador import generar
     from .midi_entrada import importar
     pieza, diagnosticos = importar(args.archivo)
     _mostrar(diagnosticos, args.archivo)
+    if pieza is None:
+        return 1
+    if args.ir:
+        print(json.dumps(pieza.a_json(), ensure_ascii=False, indent=2))
+        return 0
+    from .generador import generar
     codigo = generar(pieza, detectar_patrones=True, intensidad=args.intensidad)
     with open(args.salida or args.archivo.rsplit(".", 1)[0] + ".cps", "w", encoding="utf-8") as f:
         f.write(codigo)
@@ -107,6 +113,8 @@ def main(argv=None):
     s.add_argument("archivo")
     s.add_argument("-o", "--salida")
     s.add_argument("--intensidad", choices=["legible", "exacta"], default="legible")
+    s.add_argument("--ir", action="store_true",
+                   help="muestra la representación intermedia en JSON en vez de generar código")
     s.set_defaults(func=cmd_importar)
 
     s = sub.add_parser("servidor", help="abre el editor web con piano roll")

@@ -56,11 +56,11 @@ Cada persona es **dueña** de sus archivos: los demás no los editan sin avisar.
 
 ### Persona 2 — MIDI y generador de código
 **Archivos:** `compas/midi_salida.py`, `compas/midi_entrada.py`, `compas/generador.py`,
-`pruebas/probar_midi.py`, `pruebas/probar_generador.py`, `ejemplos/midi/`, `empaquetar.sh`.
+`pruebas/probar_midi.py`, `pruebas/probar_midi_entrada.py`, `pruebas/probar_generador.py`, `ejemplos/midi/`, `empaquetar.sh`.
 
 - [x] **Jue 10** — `midi_salida`: `escala.json` → `.mid` (tipo 1, tempo, compás, tonalidad,
       instrumento por pista). Escucharlo para comprobarlo.
-- [ ] **Vie 11** — `midi_entrada`: `.mid` → IR (emparejar note_on/off, convertir PPQ,
+- [x] **Vie 11** — `midi_entrada`: `.mid` → IR (emparejar note_on/off, convertir PPQ,
       cuantizar, tempo, compás, tonalidad, instrumento, ignorar canal 10).
       **Hito 1:** `python -m compas compilar pruebas/datos/escala.cps` produce un MIDI correcto.
 - [ ] **Sáb 12** — `generador`: IR → código Compás (compases, ligaduras en las barras,
