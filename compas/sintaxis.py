@@ -89,6 +89,15 @@ class RecolectorErrores(ErrorListener):
         self.diagnosticos.append(Diagnostico(ERROR, mensaje, line, column + 1, longitud))
 
 
+def es_nombre_valido(nombre):
+    """True si `nombre` sirve como nombre de pista o de patrón: un solo token ID
+    (no es palabra clave ni nombre de nota)."""
+    lexer = CompasLexer(InputStream(nombre))
+    lexer.removeErrorListeners()
+    tokens = lexer.getAllTokens()
+    return len(tokens) == 1 and tokens[0].type == CompasLexer.ID and tokens[0].text == nombre
+
+
 def parsear(texto):
     """Devuelve (arbol, diagnosticos). Si hay errores el árbol puede estar incompleto."""
     recolector = RecolectorErrores()

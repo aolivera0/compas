@@ -135,6 +135,27 @@ def normalizar(nombre):
     return "".join(c for c in sin_tildes if unicodedata.category(c) != "Mn").lower()
 
 
+# Programas General MIDI (0..127) -> instrumento de Compás, por familias: el primero
+# de cada par es el primer programa del rango.
+_POR_PROGRAMA = [
+    (0, "piano"), (8, "marimba"), (16, "organo"), (24, "guitarra"), (32, "bajo"),
+    (40, "violin"), (41, "viola"), (42, "violonchelo"), (43, "contrabajo"),
+    (44, "violin"),                        # trémolo, pizzicato, arpa, timbales, ensambles
+    (52, "coro"), (55, "piano"),           # coros; golpe de orquesta
+    (56, "trompeta"), (57, "trombon"), (59, "trompeta"), (60, "trombon"), (61, "trompeta"),
+    (64, "saxofon"), (68, "oboe"), (70, "clarinete"),   # fagot -> clarinete
+    (72, "flauta"),                        # flautas y silbatos
+    (80, "flauta"), (88, "organo"),        # sintetizador solista; colchones
+    (96, "piano"),                         # efectos
+    (104, "guitarra"), (108, "marimba"), (109, "oboe"), (110, "violin"), (111, "oboe"),
+    (112, "marimba"),                      # percusión afinada
+    (120, "piano"),                        # efectos de sonido
+]
+
+
 def instrumento_por_programa(programa):
-    """Instrumento de Compás más parecido a un programa General MIDI (para importar)."""
-    return min(INSTRUMENTOS, key=lambda n: abs(INSTRUMENTOS[n][0] - programa))
+    """Instrumento de Compás para un programa General MIDI (para importar)."""
+    for inicio, nombre in reversed(_POR_PROGRAMA):
+        if programa >= inicio:
+            return nombre
+    return INSTRUMENTO_POR_DEFECTO
