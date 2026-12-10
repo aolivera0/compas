@@ -20,11 +20,14 @@ class Origen:
     columna: int                 # desde 1
     longitud: int = 1
     patron: str | None = None    # patrón del que viene la nota, si viene de uno
+    transformada: bool = False   # pasó por transponer o invertir: su altura no es la escrita
 
     def a_json(self):
         d = {"linea": self.linea, "columna": self.columna, "longitud": self.longitud}
         if self.patron:
             d["patron"] = self.patron
+        if self.transformada:
+            d["transformada"] = True
         return d
 
 

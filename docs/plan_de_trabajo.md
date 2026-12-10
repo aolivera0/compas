@@ -49,7 +49,7 @@ Cada persona es **dueña** de sus archivos: los demás no los editan sin avisar.
       `Origen` de cada nota, barras. **Hito 1:** `escala.cps` produce `escala.json`.
 - [x] **Vie 11 (tarde)** — Dinámicas, crescendo/diminuendo, acentos, `@n`; las cinco
       transformaciones sobre fragmentos.
-- [ ] **Sáb 12** — Analizador: barras/compases, rango del instrumento, intensidades,
+- [x] **Sáb 12** — Analizador: barras/compases, rango del instrumento, intensidades,
       pistas desiguales, tonalidad, patrones sin usar, configuración repetida. Casos en
       `pruebas/semantica/*.cps` con su `.esperado`.
 - [ ] **Dom 13** — Pruebas de los tres ejemplos; diapositivas del lenguaje y del análisis.

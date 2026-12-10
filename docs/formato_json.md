@@ -41,6 +41,9 @@ las pruebas.
 - `titulo` y `autor` son opcionales.
 - `origen` solo existe en notas que vienen del código. El piano roll lo usa para
   resaltar la nota en el editor. Las notas nuevas dibujadas en el piano roll no lo traen.
+- `origen.transformada` vale `true` (y si no, no aparece) cuando la nota salió de `transponer`
+  o `invertir`: su altura no es la que está escrita en esa posición del código, así que el
+  editor no debe reescribir ese texto a partir de la nota.
 - `duracion` de la pista incluye los silencios finales. Si falta, se toma el fin
   de la última nota.
 

@@ -11,8 +11,8 @@ import argparse
 import json
 import sys
 
-from .constructor_ir import construir_desde_texto
 from .diagnosticos import hay_errores
+from .procesar import procesar
 from .sintaxis import arbol_como_texto, parsear
 
 
@@ -27,7 +27,7 @@ def _mostrar(diagnosticos, ruta):
 
 
 def cmd_revisar(args):
-    _, diagnosticos = construir_desde_texto(_leer(args.archivo))
+    _, diagnosticos = procesar(_leer(args.archivo))
     _mostrar(diagnosticos, args.archivo)
     if hay_errores(diagnosticos):
         return 1
@@ -36,7 +36,7 @@ def cmd_revisar(args):
 
 
 def cmd_ir(args):
-    pieza, diagnosticos = construir_desde_texto(_leer(args.archivo))
+    pieza, diagnosticos = procesar(_leer(args.archivo))
     _mostrar(diagnosticos, args.archivo)
     if hay_errores(diagnosticos):
         return 1
@@ -53,7 +53,7 @@ def cmd_arbol(args):
 
 def cmd_compilar(args):
     from .midi_salida import exportar
-    pieza, diagnosticos = construir_desde_texto(_leer(args.archivo))
+    pieza, diagnosticos = procesar(_leer(args.archivo))
     _mostrar(diagnosticos, args.archivo)
     if hay_errores(diagnosticos):
         return 1

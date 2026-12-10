@@ -66,10 +66,16 @@ aplican estas reglas; si hay duda, manda ese par.
 
 ## Barras `|`
 
-- Una barra es una marca sin duración en el tiempo actual. El analizador comprueba que
-  ese tiempo sea múltiplo de los ticks de un compás (`Configuracion.ticks_por_compas`).
-  Si no lo es, reporta el número de compás y cuántos tiempos sobran o faltan.
-- Las barras dentro de patrones se comprueban donde el patrón se usa.
+- Una barra es una marca sin duración en el tiempo actual. Las barras son opcionales:
+  sirven para que el analizador verifique.
+- El analizador recorre las barras en orden. Cada tramo entre una barra y la anterior (o el
+  inicio) debe durar **uno o varios compases completos** (`Configuracion.ticks_por_compas`).
+  Si no, es un error que indica el número de compás y cuántos tiempos suma.
+  Dos barras en el mismo instante cuentan como una.
+- Después de la última barra (o en toda la pista, si no tiene barras), si el final no completa
+  un compás: advertencia de último compás incompleto.
+- Las barras dentro de patrones se comprueban donde el patrón se usa; el error se reporta una
+  sola vez por barra escrita.
 
 ## Repeticiones y transformaciones
 
@@ -85,6 +91,8 @@ aplican estas reglas; si hay duda, manda ese par.
   - `aumentar(f)` / `disminuir(f)`: multiplican tiempos y duraciones por 2 o 1/2.
     Error si `disminuir` deja una duración que no es entera.
 - Las velocidades se calculan antes de transformar y se conservan.
+- Las notas que pasan por `transponer` o `invertir` llevan `origen.transformada = true`: su
+  altura ya no es la escrita en el código. El analizador no las revisa contra la tonalidad.
 - Error: una altura transformada que queda fuera de 0..127.
 
 ## Configuración
@@ -99,10 +107,14 @@ aplican estas reglas; si hay duda, manda ese par.
   Los nombres se comparan sin tildes ni mayúsculas (`Violín` = `violin`).
 - Advertencia: nota fuera del registro del instrumento (`teoria.INSTRUMENTOS`).
 - Advertencia: pistas de duración distinta.
+- Información: notas fuera de la tonalidad (una vez por lugar del código). Si más de la cuarta
+  parte de las notas están fuera, un solo mensaje que sugiere declarar la tonalidad.
+- Los mensajes por nota (registro, tonalidad) salen una vez por lugar del código y a lo sumo
+  5 por pista; el resto se resume en un mensaje.
 - Error: dos pistas con el mismo nombre. Error: programa sin pistas.
 
 ## Origen de cada nota
 
 Cada nota guarda la línea, la columna (desde 1) y la longitud del token `ALTURA` donde
-está escrita. Si viene de un patrón, `patron` es el nombre del patrón más interno. El
+está escrita, y si su altura cambió por una transformación (`transformada`). Si viene de un patrón, `patron` es el nombre del patrón más interno. El
 editor lo usa para resaltar la nota que suena y para editar el código desde el piano roll.

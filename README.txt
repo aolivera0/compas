@@ -24,7 +24,7 @@ El parser ya está generado en compas/generado/. Si se cambia gramatica/Compas.g
 
 3. USO
 ------
-    .venv/bin/python -m compas revisar  ejemplos/himno_alegria.cps   # busca errores
+    .venv/bin/python -m compas revisar  ejemplos/himno_alegria.cps   # errores, advertencias e info
     .venv/bin/python -m compas arbol    ejemplos/himno_alegria.cps   # árbol sintáctico
     .venv/bin/python -m compas ir       ejemplos/himno_alegria.cps   # representación intermedia (JSON)
     .venv/bin/python -m compas compilar ejemplos/himno_alegria.cps   # -> himno_alegria.mid   (pendiente)
@@ -78,7 +78,8 @@ reservados y no pueden usarse como nombres de patrón o de pista.
     compas/diagnosticos.py     errores y advertencias de todas las etapas
     compas/constructor_ir.py   visitor: árbol -> IR
     compas/transformaciones.py transponer, retrogradar, ...
-    compas/analizador.py       análisis semántico                      (pendiente)
+    compas/analizador.py       análisis semántico: compases, registro, tonalidad
+    compas/procesar.py         sintaxis + constructor + analizador en un solo paso
     compas/midi_salida.py      IR -> MIDI                              (pendiente)
     compas/midi_entrada.py     MIDI -> IR                              (pendiente)
     compas/generador.py        IR -> código Compás                     (pendiente)
