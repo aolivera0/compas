@@ -2,13 +2,16 @@
 
     python -m compas revisar  ejemplos/himno_alegria.cps
     python -m compas arbol    ejemplos/himno_alegria.cps
+    python -m compas ir       ejemplos/himno_alegria.cps
     python -m compas compilar ejemplos/himno_alegria.cps -o himno.mid
     python -m compas importar cancion.mid -o cancion.cps
     python -m compas servidor
 """
 import argparse
+import json
 import sys
 
+from .constructor_ir import construir_desde_texto
 from .diagnosticos import hay_errores
 from .sintaxis import arbol_como_texto, parsear
 
@@ -24,11 +27,20 @@ def _mostrar(diagnosticos, ruta):
 
 
 def cmd_revisar(args):
-    _, diagnosticos = parsear(_leer(args.archivo))
+    _, diagnosticos = construir_desde_texto(_leer(args.archivo))
     _mostrar(diagnosticos, args.archivo)
     if hay_errores(diagnosticos):
         return 1
-    print(f"{args.archivo}: sin errores de sintaxis")
+    print(f"{args.archivo}: sin errores")
+    return 0
+
+
+def cmd_ir(args):
+    pieza, diagnosticos = construir_desde_texto(_leer(args.archivo))
+    _mostrar(diagnosticos, args.archivo)
+    if hay_errores(diagnosticos):
+        return 1
+    print(json.dumps(pieza.a_json(), ensure_ascii=False, indent=None if args.compacto else 2))
     return 0
 
 
@@ -40,12 +52,8 @@ def cmd_arbol(args):
 
 
 def cmd_compilar(args):
-    from .constructor_ir import construir
     from .midi_salida import exportar
-    arbol, diagnosticos = parsear(_leer(args.archivo))
-    if not hay_errores(diagnosticos):
-        pieza, mas = construir(arbol)
-        diagnosticos += mas
+    pieza, diagnosticos = construir_desde_texto(_leer(args.archivo))
     _mostrar(diagnosticos, args.archivo)
     if hay_errores(diagnosticos):
         return 1
@@ -81,6 +89,11 @@ def main(argv=None):
     s = sub.add_parser("arbol", help="muestra el árbol sintáctico")
     s.add_argument("archivo")
     s.set_defaults(func=cmd_arbol)
+
+    s = sub.add_parser("ir", help="muestra la representación intermedia en JSON")
+    s.add_argument("archivo")
+    s.add_argument("--compacto", action="store_true", help="JSON en una sola línea")
+    s.set_defaults(func=cmd_ir)
 
     s = sub.add_parser("compilar", help="convierte un programa Compás en MIDI")
     s.add_argument("archivo")
