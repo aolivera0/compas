@@ -58,7 +58,7 @@ Cada persona es **dueña** de sus archivos: los demás no los editan sin avisar.
 **Archivos:** `compas/midi_salida.py`, `compas/midi_entrada.py`, `compas/generador.py`,
 `pruebas/probar_midi.py`, `pruebas/probar_generador.py`, `ejemplos/midi/`, `empaquetar.sh`.
 
-- [ ] **Jue 10** — `midi_salida`: `escala.json` → `.mid` (tipo 1, tempo, compás, tonalidad,
+- [x] **Jue 10** — `midi_salida`: `escala.json` → `.mid` (tipo 1, tempo, compás, tonalidad,
       instrumento por pista). Escucharlo para comprobarlo.
 - [ ] **Vie 11** — `midi_entrada`: `.mid` → IR (emparejar note_on/off, convertir PPQ,
       cuantizar, tempo, compás, tonalidad, instrumento, ignorar canal 10).

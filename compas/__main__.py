@@ -57,7 +57,10 @@ def cmd_compilar(args):
     _mostrar(diagnosticos, args.archivo)
     if hay_errores(diagnosticos):
         return 1
-    exportar(pieza, args.salida or args.archivo.rsplit(".", 1)[0] + ".mid")
+    ruta = args.salida or args.archivo.rsplit(".", 1)[0] + ".mid"
+    _mostrar(exportar(pieza, ruta), args.archivo)
+    notas = sum(len(p.notas) for p in pieza.pistas)
+    print(f"{ruta}: {len(pieza.pistas)} pista(s), {notas} notas")
     return 0
 
 

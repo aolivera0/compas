@@ -63,7 +63,7 @@ las pruebas.
 | `POST /compilar` | `{ "codigo": "..." }` | pieza + `"diagnosticos": [...]` |
 | `POST /generar` | pieza | `{ "codigo": "..." }` |
 | `POST /importar` | archivo `.mid` (multipart) | `{ "codigo": "..." }` + pieza + diagnósticos |
-| `POST /exportar` | `{ "codigo": "..." }` | archivo `.mid` |
+| `POST /exportar` | `{ "codigo": "..." }` | archivo `.mid` (`midi_salida.a_bytes`) |
 
 Si el código tiene errores de sintaxis, `/compilar` devuelve solo `diagnosticos` y el
 piano roll conserva su último estado válido.
