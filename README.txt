@@ -37,6 +37,14 @@ Pruebas:
 
     ./pruebas/correr_todas.sh
 
+Zip de la entrega (con los usuarios UNAL de los integrantes):
+
+    ./empaquetar.sh usuario1 usuario2 usuario3     # -> Compas_usuario1_usuario2_usuario3.zip
+
+El script corre las pruebas, genera las salidas de los ejemplos (ejemplos/salidas/
+y los .cps de ejemplos/midi/), revisa que esté todo lo que pide el enunciado y prueba
+el zip descomprimido. Con -f arma un zip de ensayo aunque falte algo.
+
 
 4. EL LENGUAJE EN UNA PÁGINA
 ----------------------------
@@ -87,7 +95,9 @@ reservados y no pueden usarse como nombres de patrón o de pista.
     compas/generador.py        IR -> código Compás (voces, patrones)
     compas/servidor.py         servidor Flask del editor               (pendiente)
     web/                       editor con piano roll                   (pendiente)
-    ejemplos/                  programas de ejemplo
+    ejemplos/                  programas de ejemplo; en el zip, también ejemplos/salidas/
+                               (.mid y .json generados) y ejemplos/midi/ (MIDI -> .cps)
+    empaquetar.sh              arma el zip de la entrega
     pruebas/                   pruebas automáticas y casos con errores
     docs/formato_json.md       formato de intercambio entre el editor y Python
     docs/semantica.md          qué significa cada construcción del lenguaje

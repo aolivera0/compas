@@ -3,7 +3,7 @@
 __pycache__/
 *.pyc
 
-# Salidas generadas al probar (los MIDI de ejemplo que se entregan van en ejemplos/salidas/)
+# Salidas generadas al probar (las salidas de los ejemplos las genera empaquetar.sh dentro del zip)
 /*.mid
 /*.zip
 salida/
