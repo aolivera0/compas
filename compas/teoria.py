@@ -73,6 +73,17 @@ def usa_bemoles(tonica, modo):
     return tonica in (_MAYORES_CON_BEMOLES if modo == "mayor" else _MENORES_CON_BEMOLES)
 
 
+def armadura(tonica, modo):
+    """Alteraciones de la armadura: positivo = sostenidos, negativo = bemoles.
+    'sol mayor' -> 1, 'fa mayor' -> -1, 're menor' -> -1, 'do# mayor' -> 7.
+    Las tonalidades que no caben en ±7 se escriben con la enarmónica ('re# mayor' -> -3)."""
+    mayor = clase_de_altura(tonica) if modo == "mayor" else (clase_de_altura(tonica) + 3) % 12
+    quintas = mayor * 7 % 12          # 0..11 sostenidos, contando por quintas desde do
+    if quintas and (quintas > 7 or usa_bemoles(tonica, modo) or tonica.endswith("b")):
+        quintas -= 12
+    return quintas
+
+
 def notas_de_la_escala(tonica, modo):
     base = clase_de_altura(tonica)
     return {(base + i) % 12 for i in ESCALAS[modo]}

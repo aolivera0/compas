@@ -113,6 +113,21 @@ aplican estas reglas; si hay duda, manda ese par.
   5 por pista; el resto se resume en un mensaje.
 - Error: dos pistas con el mismo nombre. Error: programa sin pistas.
 
+## Compilación a MIDI
+
+- Archivo MIDI tipo 1 con la resolución de la IR (480 ticks por negra): los tiempos no
+  se redondean. La pista MIDI 0 lleva título, autor (como texto), tempo, compás y
+  armadura; después, una pista MIDI por pista de Compás con su nombre y su
+  `program_change` (`teoria.INSTRUMENTOS`).
+- Cada pista usa su propio canal y se salta el 10, que en General MIDI es percusión.
+  Advertencia: más de 15 pistas (algunas comparten canal y suenan con el mismo instrumento).
+- La armadura sale de `teoria.armadura`: sostenidos o bemoles según la tónica escrita
+  (`fa# mayor` = 6 sostenidos, `solb mayor` = 6 bemoles); las que no caben en 7 usan la
+  enarmónica (`re# mayor` se escribe como mi bemol mayor).
+- Dos notas de la misma altura que se pisan en una pista: la segunda vuelve a atacar y
+  la nota suena hasta que termina la última. Una nota repetida (`do4 do4`) son dos ataques.
+- Cada pista termina en su duración, incluidos los silencios finales.
+
 ## Origen de cada nota
 
 Cada nota guarda la línea, la columna (desde 1) y la longitud del token `ALTURA` donde
