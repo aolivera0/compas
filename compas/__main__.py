@@ -1,0 +1,109 @@
+"""Interfaz de línea de comandos.
+
+    python -m compas revisar  ejemplos/himno_alegria.cps
+    python -m compas arbol    ejemplos/himno_alegria.cps
+    python -m compas compilar ejemplos/himno_alegria.cps -o himno.mid
+    python -m compas importar cancion.mid -o cancion.cps
+    python -m compas servidor
+"""
+import argparse
+import sys
+
+from .diagnosticos import hay_errores
+from .sintaxis import arbol_como_texto, parsear
+
+
+def _leer(ruta):
+    with open(ruta, encoding="utf-8") as f:
+        return f.read()
+
+
+def _mostrar(diagnosticos, ruta):
+    for d in diagnosticos:
+        print(f"{ruta}: {d}", file=sys.stderr)
+
+
+def cmd_revisar(args):
+    _, diagnosticos = parsear(_leer(args.archivo))
+    _mostrar(diagnosticos, args.archivo)
+    if hay_errores(diagnosticos):
+        return 1
+    print(f"{args.archivo}: sin errores de sintaxis")
+    return 0
+
+
+def cmd_arbol(args):
+    arbol, diagnosticos = parsear(_leer(args.archivo))
+    _mostrar(diagnosticos, args.archivo)
+    print(arbol_como_texto(arbol))
+    return 1 if hay_errores(diagnosticos) else 0
+
+
+def cmd_compilar(args):
+    from .constructor_ir import construir
+    from .midi_salida import exportar
+    arbol, diagnosticos = parsear(_leer(args.archivo))
+    if not hay_errores(diagnosticos):
+        pieza, mas = construir(arbol)
+        diagnosticos += mas
+    _mostrar(diagnosticos, args.archivo)
+    if hay_errores(diagnosticos):
+        return 1
+    exportar(pieza, args.salida or args.archivo.rsplit(".", 1)[0] + ".mid")
+    return 0
+
+
+def cmd_importar(args):
+    from .generador import generar
+    from .midi_entrada import importar
+    pieza, diagnosticos = importar(args.archivo)
+    _mostrar(diagnosticos, args.archivo)
+    codigo = generar(pieza, detectar_patrones=True, intensidad=args.intensidad)
+    with open(args.salida or args.archivo.rsplit(".", 1)[0] + ".cps", "w", encoding="utf-8") as f:
+        f.write(codigo)
+    return 0
+
+
+def cmd_servidor(args):
+    from .servidor import app
+    app.run(port=args.puerto, debug=True)
+    return 0
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="compas", description="Procesador del lenguaje Compás")
+    sub = p.add_subparsers(dest="comando", required=True)
+
+    s = sub.add_parser("revisar", help="busca errores en un programa Compás")
+    s.add_argument("archivo")
+    s.set_defaults(func=cmd_revisar)
+
+    s = sub.add_parser("arbol", help="muestra el árbol sintáctico")
+    s.add_argument("archivo")
+    s.set_defaults(func=cmd_arbol)
+
+    s = sub.add_parser("compilar", help="convierte un programa Compás en MIDI")
+    s.add_argument("archivo")
+    s.add_argument("-o", "--salida")
+    s.set_defaults(func=cmd_compilar)
+
+    s = sub.add_parser("importar", help="convierte un archivo MIDI en código Compás")
+    s.add_argument("archivo")
+    s.add_argument("-o", "--salida")
+    s.add_argument("--intensidad", choices=["legible", "exacta"], default="legible")
+    s.set_defaults(func=cmd_importar)
+
+    s = sub.add_parser("servidor", help="abre el editor web con piano roll")
+    s.add_argument("--puerto", type=int, default=5000)
+    s.set_defaults(func=cmd_servidor)
+
+    args = p.parse_args(argv)
+    try:
+        return args.func(args)
+    except NotImplementedError as e:
+        print(f"Todavía no está implementado: {e}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

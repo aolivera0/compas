@@ -1,0 +1,102 @@
+# Semántica de Compás
+
+Este documento fija qué significa cada construcción. Lo **implementa** el constructor
+de la IR (`compas/constructor_ir.py`), lo **invierte** el generador de código
+(`compas/generador.py`) y lo **verifica** el analizador (`compas/analizador.py`).
+Si alguien necesita cambiar una regla, la cambia aquí primero y avisa al grupo.
+
+El ejemplo `pruebas/datos/escala.cps` y su IR esperada `pruebas/datos/escala.json`
+aplican estas reglas; si hay duda, manda ese par.
+
+## Tiempo
+
+- Unidad: ticks, 480 por negra. Redonda 1920, blanca 960, negra 480, corchea 240,
+  semicorchea 120. El puntillo multiplica por 3/2. Una ligadura `~valor` suma su valor.
+- Cada pista tiene su propio tiempo actual, que empieza en 0. Notas, acordes y
+  silencios lo avanzan en su duración; las barras, `dinámica` y la configuración no.
+- La duración de la pista (`Pista.duracion`) es el tiempo actual al terminar,
+  incluidos los silencios finales.
+
+## Duración heredada
+
+- Una nota, acorde o silencio sin `:figura` usa la última figura **escrita antes en el
+  mismo cuerpo** (la pista o el patrón donde está escrito el texto). Al empezar cada
+  cuerpo, la figura heredada es `negra`.
+- Los bloques internos (`repetir`, `crescendo`, `{ }` dentro de una transformación)
+  continúan la secuencia del cuerpo que los contiene, en orden de lectura.
+- Usar un patrón no cambia la figura heredada del que lo usa.
+- Lo heredado es solo la figura con su puntillo; las ligaduras no se heredan.
+
+## Patrones
+
+- Un patrón se puede usar antes o después de su definición (primero se recogen todos).
+- Usar un patrón expande su contenido en el tiempo actual de la pista.
+- Error: patrón no definido, patrón definido dos veces, recursión entre patrones
+  (`a` usa `b` y `b` usa `a`).
+- Información: patrón definido y no usado.
+
+## Intensidad (velocidad MIDI)
+
+- Cada pista empieza en `mf` (80). Tabla: ppp 16, pp 33, p 49, mp 64, mf 80, f 96,
+  ff 112, fff 126.
+- `dinámica X` cambia la dinámica actual de la pista desde ese punto. Si está dentro de
+  un patrón, el cambio sigue vigente después del patrón (como en una partitura).
+  Un patrón usa la dinámica vigente **donde se usa**, no donde se define.
+- `crescendo X { ... }` / `diminuendo X { ... }`: sean v0 la dinámica actual, v1 la de X
+  y D la duración del bloque. Una nota que empieza en el instante t (relativo al bloque)
+  tiene base `v0 + (v1 - v0) * t / D`, redondeada. Después del bloque la dinámica actual es X.
+- Velocidad final de una nota:
+  1. si tiene `@n` (propio, o del acorde que la contiene): n;
+  2. si no: base + acento (`>` +20, `^` +30).
+  Siempre se limita a 1..127.
+- Error: `@0` o `@n` con n > 127.
+- Advertencia: `crescendo` hacia una dinámica más suave o `diminuendo` hacia una más fuerte.
+
+## Acordes
+
+- Todas las notas del acorde empiezan juntas y duran lo mismo.
+- El `@n` del acorde vale para las notas que no traen su propio `@`.
+- La articulación del acorde se suma a todas sus notas que no tienen `@`.
+
+## Barras `|`
+
+- Una barra es una marca sin duración en el tiempo actual. El analizador comprueba que
+  ese tiempo sea múltiplo de los ticks de un compás (`Configuracion.ticks_por_compas`).
+  Si no lo es, reporta el número de compás y cuántos tiempos sobran o faltan.
+- Las barras dentro de patrones se comprueban donde el patrón se usa.
+
+## Repeticiones y transformaciones
+
+- `repetir n { ... }`: n >= 1 (error si n = 0).
+- Las transformaciones actúan sobre un **fragmento**: las notas y barras de su
+  argumento ya expandido, con tiempos relativos a su inicio, y su duración D
+  (incluidos los silencios).
+  - `transponer(f, n)`: suma n semitonos a cada altura.
+  - `retrogradar(f)`: una nota con inicio i y fin e pasa a empezar en D - e; una
+    barra en t pasa a D - t.
+  - `invertir(f)`: altura a -> 2·a0 - a, donde a0 es la altura más grave entre las
+    notas que empiezan primero.
+  - `aumentar(f)` / `disminuir(f)`: multiplican tiempos y duraciones por 2 o 1/2.
+    Error si `disminuir` deja una duración que no es entera.
+- Las velocidades se calculan antes de transformar y se conservan.
+- Error: una altura transformada que queda fuera de 0..127.
+
+## Configuración
+
+- `tempo` (por defecto 100), `compás` (4/4), `tonalidad` (do mayor), `título`, `autor`.
+  Es global aunque se escriba entre pistas. Si se repite: advertencia y gana la última.
+- Advertencia: compás con denominador que no sea 1, 2, 4, 8 o 16.
+
+## Pistas e instrumentos
+
+- Sin instrumento: `piano`. Instrumento desconocido: información y se usa `piano`.
+  Los nombres se comparan sin tildes ni mayúsculas (`Violín` = `violin`).
+- Advertencia: nota fuera del registro del instrumento (`teoria.INSTRUMENTOS`).
+- Advertencia: pistas de duración distinta.
+- Error: dos pistas con el mismo nombre. Error: programa sin pistas.
+
+## Origen de cada nota
+
+Cada nota guarda la línea, la columna (desde 1) y la longitud del token `ALTURA` donde
+está escrita. Si viene de un patrón, `patron` es el nombre del patrón más interno. El
+editor lo usa para resaltar la nota que suena y para editar el código desde el piano roll.

@@ -1,0 +1,15 @@
+# Entorno de Python
+.venv/
+__pycache__/
+*.pyc
+
+# Salidas generadas al probar (los MIDI de ejemplo que se entregan van en ejemplos/salidas/)
+/*.mid
+/*.zip
+salida/
+
+# Editores y sistema
+.idea/
+.vscode/
+*.swp
+.DS_Store

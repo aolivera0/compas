@@ -1,0 +1,172 @@
+{
+  "config": {
+    "tempo": 120,
+    "compas": [
+      4,
+      4
+    ],
+    "tonalidad": "do mayor",
+    "ppq": 480,
+    "titulo": "Escala"
+  },
+  "pistas": [
+    {
+      "nombre": "melodia",
+      "instrumento": "piano",
+      "duracion": 7680,
+      "notas": [
+        {
+          "inicio": 0,
+          "duracion": 480,
+          "altura": 60,
+          "velocidad": 80
+        },
+        {
+          "inicio": 480,
+          "duracion": 480,
+          "altura": 62,
+          "velocidad": 80
+        },
+        {
+          "inicio": 960,
+          "duracion": 480,
+          "altura": 64,
+          "velocidad": 80
+        },
+        {
+          "inicio": 1440,
+          "duracion": 480,
+          "altura": 65,
+          "velocidad": 80
+        },
+        {
+          "inicio": 1920,
+          "duracion": 480,
+          "altura": 67,
+          "velocidad": 80
+        },
+        {
+          "inicio": 2400,
+          "duracion": 480,
+          "altura": 69,
+          "velocidad": 80
+        },
+        {
+          "inicio": 2880,
+          "duracion": 480,
+          "altura": 71,
+          "velocidad": 80
+        },
+        {
+          "inicio": 3360,
+          "duracion": 480,
+          "altura": 72,
+          "velocidad": 80
+        },
+        {
+          "inicio": 3840,
+          "duracion": 240,
+          "altura": 72,
+          "velocidad": 80
+        },
+        {
+          "inicio": 4080,
+          "duracion": 240,
+          "altura": 71,
+          "velocidad": 82
+        },
+        {
+          "inicio": 4320,
+          "duracion": 240,
+          "altura": 69,
+          "velocidad": 84
+        },
+        {
+          "inicio": 4560,
+          "duracion": 240,
+          "altura": 67,
+          "velocidad": 86
+        },
+        {
+          "inicio": 4800,
+          "duracion": 240,
+          "altura": 65,
+          "velocidad": 88
+        },
+        {
+          "inicio": 5040,
+          "duracion": 240,
+          "altura": 64,
+          "velocidad": 90
+        },
+        {
+          "inicio": 5280,
+          "duracion": 240,
+          "altura": 62,
+          "velocidad": 92
+        },
+        {
+          "inicio": 5520,
+          "duracion": 240,
+          "altura": 60,
+          "velocidad": 94
+        },
+        {
+          "inicio": 5760,
+          "duracion": 960,
+          "altura": 60,
+          "velocidad": 116
+        }
+      ]
+    },
+    {
+      "nombre": "bajo",
+      "instrumento": "contrabajo",
+      "duracion": 7680,
+      "notas": [
+        {
+          "inicio": 0,
+          "duracion": 1920,
+          "altura": 48,
+          "velocidad": 49
+        },
+        {
+          "inicio": 1920,
+          "duracion": 1920,
+          "altura": 43,
+          "velocidad": 49
+        },
+        {
+          "inicio": 3840,
+          "duracion": 960,
+          "altura": 48,
+          "velocidad": 70
+        },
+        {
+          "inicio": 3840,
+          "duracion": 960,
+          "altura": 55,
+          "velocidad": 70
+        },
+        {
+          "inicio": 4800,
+          "duracion": 960,
+          "altura": 41,
+          "velocidad": 70
+        },
+        {
+          "inicio": 4800,
+          "duracion": 960,
+          "altura": 48,
+          "velocidad": 70
+        },
+        {
+          "inicio": 5760,
+          "duracion": 960,
+          "altura": 48,
+          "velocidad": 49
+        }
+      ]
+    }
+  ]
+}
