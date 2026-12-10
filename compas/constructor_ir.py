@@ -14,7 +14,7 @@ Implementa las reglas de docs/semantica.md:
 """
 import difflib
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from . import transformaciones as tr
 from .diagnosticos import ADVERTENCIA, ERROR, INFO, Diagnostico
@@ -361,6 +361,13 @@ class ConstructorIR(CompasVisitor):
     def visitMusicaTransformada(self, ctx):
         return self.visit(ctx.transformacion())
 
+    @staticmethod
+    def _marcar_transformadas(f):
+        for n in f.notas:
+            if n.origen is not None and not n.origen.transformada:
+                n.origen = replace(n.origen, transformada=True)
+        return f
+
     def _alturas_validas(self, f, ctx):
         fuera = [n for n in f.notas if not 0 <= n.altura <= 127]
         if fuera:
@@ -375,13 +382,13 @@ class ConstructorIR(CompasVisitor):
         semitonos = int(e.NUM().getText())
         if e.signo is not None and e.signo.text == "-":
             semitonos = -semitonos
-        return self._alturas_validas(tr.transponer(f, semitonos), ctx)
+        return self._alturas_validas(self._marcar_transformadas(tr.transponer(f, semitonos)), ctx)
 
     def visitRetrogradar(self, ctx):
         return tr.retrogradar(self.visit(ctx.musica()))
 
     def visitInvertir(self, ctx):
-        return self._alturas_validas(tr.invertir(self.visit(ctx.musica())), ctx)
+        return self._alturas_validas(self._marcar_transformadas(tr.invertir(self.visit(ctx.musica()))), ctx)
 
     def visitAumentar(self, ctx):
         return tr.aumentar(self.visit(ctx.musica()))
