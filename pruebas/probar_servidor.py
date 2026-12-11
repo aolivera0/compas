@@ -276,6 +276,13 @@ def archivos_fuera_de_web_no_se_sirven():
 
 
 @prueba
+def lista_de_ejemplos():
+    datos = cliente.get("/ejemplos").get_json()
+    assert [e["nombre"] for e in datos] == ["estrellita", "himno_alegria", "transformaciones"]
+    assert datos[1]["codigo"] == HIMNO
+
+
+@prueba
 def rutas_de_la_api_solo_con_post():
     assert cliente.get("/compilar").status_code in (404, 405)
 

@@ -76,13 +76,13 @@ Cada persona es **dueña** de sus archivos: los demás no los editan sin avisar.
 
 - [x] **Jue 10 (servidor)** — Servidor Flask con las rutas de `docs/formato_json.md`, ya
       conectadas a la implementación real (pruebas en `pruebas/probar_servidor.py`).
-- [ ] **Jue 10 (editor)** — Página con editor de código (textarea) y piano roll en
+- [x] **Jue 10 (editor)** — Página con editor de código (textarea) y piano roll en
       `<canvas>` que dibuja `escala.json`: teclado lateral, rejilla, compases, colores por pista.
-- [ ] **Vie 11** — Edición en el piano roll (agregar, mover, alargar, borrar, rejilla de
+- [x] **Vie 11** — Edición en el piano roll (agregar, mover, alargar, borrar, rejilla de
       semicorchea). Sincronización: código → `/compilar` (espera de 250 ms tras la última
       tecla) y piano roll → `/generar`, con bandera de origen para no hacer bucles.
-- [ ] **Sáb 12** — Reproducción con Tone.js (**copiado en `web/vendor/`**, sin depender de
-      internet en la sustentación) y cursor; resaltar en el código la nota que suena;
+- [x] **Sáb 12** — Reproducción con Web Audio (sintetizador propio en `web/sonido.js`, sin
+      depender de internet en la sustentación) y cursor; resaltar en el código la nota que suena;
       diagnósticos (subrayado en el código, notas en rojo, compases sombreados);
       botones de importar y exportar MIDI. Si sobra tiempo: carril de velocidades.
 - [ ] **Dom 13** — Pulir; armar la presentación completa; guion de la demostración.
