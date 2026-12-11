@@ -103,5 +103,7 @@ reservados y no pueden usarse como nombres de patrón o de pista.
     empaquetar.sh              arma el zip de la entrega
     pruebas/                   pruebas automáticas y casos con errores
     docs/formato_json.md       formato de intercambio entre el editor y Python
+    docs/presentacion.pdf      diapositivas de la sustentación; se rehacen con
+                               python3 docs/presentacion/construir.py (necesita Playwright)
     docs/semantica.md          qué significa cada construcción del lenguaje
     docs/plan_de_trabajo.md    reparto del trabajo, hitos y flujo con Git
