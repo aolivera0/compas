@@ -180,7 +180,16 @@ que la IR: mismos tiempos y alturas, y en modo `exacta` también las mismas velo
   seguidas se escribe `repetir n { ... }` en el lugar; si no, un `patrón motivo_N`, y
   `repetir n { motivo_N }` donde se usa varias veces seguidas. Un patrón no contiene
   cambios de dinámica, y `repetir` solo agrupa vueltas con la misma dinámica.
-- No se detectan crescendos ni diminuendos: se escriben como cambios de `dinámica` o `@n`.
+- **Crescendo y diminuendo:** donde las velocidades suben o bajan poco a poco a lo largo
+  de uno o varios tramos (hasta 8), se escribe `crescendo X { ... }` o `diminuendo X { ... }`
+  (con `dinámica` antes si hace falta otra de partida), con la misma cuenta del constructor.
+  Se acepta solo si: la segunda mitad del trozo va hacia X (al menos un cuarto del cambio),
+  al menos la mitad de las notas siguen la rampa sin marcas, y escribe las velocidades mejor
+  que una dinámica por tramo: en `exacta`, con menos `@n` y líneas de dinámica; en `legible`,
+  a no más de 6 de cada velocidad, sin más acentos, y donde las dinámicas por tramo se
+  alejan, cambian más de una vez o quedan más lejos. En `exacta` los crescendos y
+  diminuendos de los ejemplos vuelven tal cual. Los patrones no entran ni salen de un
+  crescendo.
 
 ## Origen de cada nota
 

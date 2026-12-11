@@ -269,6 +269,70 @@ def patron_no_cruza_un_cambio_de_dinamica():
                                           "pista a { frase dinámica ff frase }"))
 
 
+# ───────────────────────── Crescendo y diminuendo ─────────────────────────
+
+ESCALA = "do4 re4 mi4 fa4 | sol4 la4 si4 do5 |"
+
+
+@prueba
+def crescendo_y_diminuendo_se_recuperan():
+    """En modo exacto, el crescendo del código vuelve sin un solo '@'."""
+    for codigo in (f"pista a {{ dinámica p crescendo f {{ {ESCALA} }} {ESCALA} }}",
+                   f"pista a {{ dinámica ff diminuendo pp {{ {ESCALA} }} }}",
+                   f"pista a {{ {ESCALA} crescendo ff {{ {ESCALA} }} }}"):
+        original = pieza_de(codigo)
+        generado, nueva, _ = ida_y_vuelta(original, intensidad="exacta")
+        assert notas(nueva) == notas(original), generado
+        assert "@" not in generado, generado
+    generado = generar(pieza_de(f"pista a {{ dinámica p crescendo f {{ {ESCALA} }} {ESCALA} }}"),
+                       intensidad="exacta")
+    assert cuerpo(generado, "a") == ["dinámica p", "crescendo f {", "do4 re4 mi4 fa4 |",
+                                     "sol4 la4 si4 do5 |", "}", "do4 re4 mi4 fa4 |",
+                                     "sol4 la4 si4 do5 |"], generado
+    generado = generar(pieza_de(f"pista a {{ dinámica ff diminuendo pp {{ {ESCALA} }} }}"),
+                       intensidad="exacta")
+    assert cuerpo(generado, "a")[:2] == ["dinámica ff", "diminuendo pp {"], generado
+
+
+@prueba
+def crescendo_tocado_a_mano_en_modo_legible():
+    """Velocidades que suben poco a poco, con algo de ruido: un crescendo, no una
+    dinámica por compás."""
+    ruido = [3, -2, 0, 4, -3, 1, -1, 2, 0, -4, 3, -2, 1, 0, -3, 2]
+    notas_ = [Nota(i * 480, 480, 60 + i % 8, 49 + round(47 * i / 16) + ruido[i]) for i in range(16)]
+    codigo, nueva, _ = ida_y_vuelta(una_pista(notas_), intensidad="legible")
+    lineas = cuerpo(codigo, "a")
+    assert lineas[0] in ("crescendo f {", "dinámica p") and \
+           any(l.startswith("crescendo") for l in lineas), codigo
+    for antes, despues in zip(notas_, nueva.pistas[0].notas):
+        assert abs(antes.velocidad - despues.velocidad) <= 6 + 4, (antes, despues)
+
+
+@prueba
+def sin_crescendo_donde_no_hay():
+    """Ni en velocidades que alternan (bajo de la estrellita), ni en un cambio brusco,
+    ni en velocidades planas."""
+    alterna = [Nota(i * 960, 960, 48, (80, 60)[i % 2]) for i in range(8)]
+    brusco = [Nota(i * 480, 480, 60, 80 if i < 8 else 112) for i in range(16)]
+    plano = [Nota(i * 480, 480, 60, 80) for i in range(16)]
+    for notas_ in (alterna, brusco, plano):
+        for intensidad in ("legible", "exacta"):
+            codigo, nueva, _ = ida_y_vuelta(una_pista(notas_), intensidad=intensidad)
+            assert "crescendo" not in codigo and "diminuendo" not in codigo, codigo
+            if intensidad == "exacta":
+                assert notas(nueva) == notas(una_pista(notas_)), codigo
+
+
+@prueba
+def patron_no_entra_en_un_crescendo():
+    codigo = (f"patrón frase {{ {ESCALA} }}\n"
+              "pista a { dinámica p frase crescendo f { frase } frase frase }")
+    original = pieza_de(codigo)
+    generado, nueva, _ = ida_y_vuelta(original, detectar_patrones=True, intensidad="exacta")
+    assert notas(nueva) == notas(original), generado
+    assert "crescendo f {" in generado, generado
+
+
 # ───────────────────────── Ida y vuelta ─────────────────────────
 
 @prueba

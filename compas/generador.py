@@ -13,6 +13,8 @@ Pasos para cada pista de la IR:
    omite cuando es igual a la heredada.
 6. Intensidad: una `dinámica` por tramo según la mediana de las velocidades, más
    acentos (modo legible) o acentos y `@n` para reproducir cada velocidad (modo exacto).
+   Donde las velocidades suben o bajan poco a poco a lo largo de varios tramos, un
+   `crescendo X { ... }` o `diminuendo X { ... }` las describe mejor (`_gradual`).
 7. Opcional: tramos repetidos -> patrones (`patrón`), y repeticiones seguidas ->
    `repetir`.
 
@@ -45,6 +47,9 @@ ALTURA_MINIMA = 12          # do0: Compás escribe la octava con una sola cifra 
 MAX_COMPASES_PATRON = 8     # largo máximo de un patrón, en tramos (normalmente compases)
 MIN_NOTAS_PATRON = 2        # notas o acordes que debe tener un patrón
 MIN_AHORRO_PATRON = 4       # tokens que se dejan de escribir al usar el patrón
+MAX_TRAMOS_GRADUAL = 8      # largo máximo de un crescendo o diminuendo, en tramos
+MIN_NOTAS_GRADUAL = 3       # notas o acordes que debe tener
+TOLERANCIA_LEGIBLE = 6      # error de velocidad que se acepta en modo legible
 
 
 # ───────────────────────── Duraciones ─────────────────────────
@@ -146,6 +151,136 @@ def elegir_dinamica(velocidades, actual, intensidad):
     if abs(DINAMICAS[actual] - mediana) <= 8:
         return actual
     return dinamica_mas_cercana(mediana)
+
+
+def _medir(velocidad, base, intensidad):
+    """(marca, error): lo que se escribe para `velocidad` sobre `base` y cuánto se aleja
+    la velocidad que resulta (en modo exacto el error es 0: si hace falta, '@n')."""
+    simbolo = marca(velocidad, base, intensidad)
+    if simbolo.startswith("@"):
+        return simbolo, 0
+    return simbolo, abs(limitar_velocidad(base + ACENTOS.get(simbolo, 0)) - velocidad)
+
+
+@dataclass
+class _Costo:
+    """Cómo queda un trozo de voz escrito de una manera: lo que se aleja de las
+    velocidades reales y cuántas marcas lleva."""
+    error: int = 0              # mayor diferencia de velocidad (modo legible)
+    arrobas: int = 0            # '@n' (modo exacto)
+    acentos: int = 0
+    lineas: int = 0             # `dinámica`, `crescendo` o `diminuendo`
+    notas: int = 0
+    limpias: int = 0            # notas sin marca: su velocidad es la base
+
+    def sumar(self, velocidad, base, intensidad):
+        simbolo, error = _medir(velocidad, base, intensidad)
+        self.error = max(self.error, error)
+        self.notas += 1
+        self.limpias += simbolo == ""
+        self.arrobas += simbolo.startswith("@")
+        self.acentos += simbolo in ACENTOS
+
+
+def _bases_graduales(grupos, v0, v1):
+    """Base de cada evento dentro de `crescendo`/`diminuendo` (la misma cuenta que el
+    constructor): v0 + (v1 - v0) * t / D, redondeada; t relativo al bloque."""
+    inicio = grupos[0][0].inicio
+    total = grupos[-1][-1].fin - inicio
+    return [[floor(v0 + (v1 - v0) * (e.inicio - inicio) / total + 0.5) for e in g]
+            for g in grupos]
+
+
+def _costo_por_tramos(grupos, actual, intensidad):
+    """Costo de escribir los tramos como siempre: una dinámica por tramo."""
+    costo = _Costo()
+    for grupo in grupos:
+        dinamica = elegir_dinamica([n.velocidad for e in grupo for n in e.notas], actual,
+                                   intensidad)
+        costo.lineas += dinamica != actual
+        actual = dinamica
+        for e in grupo:
+            for n in e.notas:
+                costo.sumar(n.velocidad, DINAMICAS[dinamica], intensidad)
+    return costo
+
+
+def _costo_gradual(grupos, d0, d1, actual, intensidad):
+    """Costo de escribir los tramos dentro de `crescendo d1` (o `diminuendo`) desde d0,
+    o None si se aleja demasiado (modo legible). Corta en cuanto falla."""
+    costo = _Costo(lineas=1 + (d0 != actual))
+    for grupo, bases in zip(grupos, _bases_graduales(grupos, DINAMICAS[d0], DINAMICAS[d1])):
+        for e, base in zip(grupo, bases):
+            for n in e.notas:
+                costo.sumar(n.velocidad, base, intensidad)
+                if costo.error > TOLERANCIA_LEGIBLE:
+                    return None
+    return costo
+
+
+def _tendencia(grupos):
+    """Promedio de velocidad de la segunda mitad del trozo menos el de la primera."""
+    inicio, fin = grupos[0][0].inicio, grupos[-1][-1].fin
+    mitad = (inicio + fin) / 2
+    antes = [n.velocidad for g in grupos for e in g for n in e.notas if e.inicio < mitad]
+    despues = [n.velocidad for g in grupos for e in g for n in e.notas if e.inicio >= mitad]
+    if not antes or not despues:
+        return 0
+    return sum(despues) / len(despues) - sum(antes) / len(antes)
+
+
+def _gradual(grupos, actual, intensidad):
+    """Busca un crescendo o diminuendo que empiece en el primer tramo de `grupos`.
+
+    Devuelve (largo en tramos, d0, d1, marcas que ahorra) o None. Se acepta si escribe las velocidades
+    mejor que una dinámica por tramo: en modo exacto, con menos marcas ('@n' y líneas
+    de dinámica); en modo legible, sin pasar la tolerancia, sin más acentos y donde las
+    dinámicas por tramo se alejan de las velocidades, cambian más de una vez o, con las
+    mismas líneas, quedan más lejos que el crescendo. Siempre,
+    las velocidades tienen que ir hacia la dinámica final (`_tendencia`). Entre varios
+    largos posibles, el que más marcas ahorra (modo exacto) y luego el mayor.
+    """
+    mejor = None
+    for largo in range(1, MAX_TRAMOS_GRADUAL + 1):
+        sub = grupos[:largo]
+        if len(sub) < largo:
+            break
+        velocidades = [n.velocidad for g in sub for e in g for n in e.notas]
+        if sum(1 for g in sub for e in g if e.notas) < MIN_NOTAS_GRADUAL or \
+                max(velocidades) - min(velocidades) < 8:
+            continue                    # muy corto o plano
+        por_tramos = _costo_por_tramos(sub, actual, intensidad)
+        tendencia = _tendencia(sub)
+        elegido = None
+        for d0 in DINAMICAS:
+            for d1 in DINAMICAS:
+                # Las velocidades tienen que ir de verdad hacia d1: la segunda mitad,
+                # al menos un cuarto del cambio más arriba (o más abajo) que la primera.
+                cambio = DINAMICAS[d1] - DINAMICAS[d0]
+                if d1 == d0 or tendencia * cambio <= 0 or abs(tendencia) < abs(cambio) / 4:
+                    continue
+                costo = _costo_gradual(sub, d0, d1, actual, intensidad)
+                # Al menos la mitad de las notas siguen la rampa sin marcas: si no, el
+                # crescendo solo estaría acertando por casualidad con acentos.
+                if costo is None or 2 * costo.limpias < costo.notas:
+                    continue
+                if intensidad == "exacta":
+                    # Marcas que se ahorran (y, en empate, acentos).
+                    puntos = ((por_tramos.arrobas + por_tramos.lineas) -
+                              (costo.arrobas + costo.lineas), por_tramos.acentos - costo.acentos)
+                    if puntos <= (0, 0):
+                        continue
+                else:
+                    mejora = por_tramos.error > TOLERANCIA_LEGIBLE or por_tramos.lineas >= 2 or \
+                        (costo.lineas <= por_tramos.lineas and costo.error < por_tramos.error)
+                    if costo.acentos > por_tramos.acentos or not mejora:
+                        continue
+                    puntos = (0, -costo.lineas, -costo.acentos, -costo.error)
+                if elegido is None or puntos > elegido[0]:
+                    elegido = (puntos, d0, d1)
+        if elegido and (mejor is None or (elegido[0][0], largo) > (mejor[0][0], mejor[1])):
+            mejor = (elegido[0], largo, elegido[1], elegido[2])
+    return mejor and (mejor[1], mejor[2], mejor[3], mejor[0][0])
 
 
 # ───────────────────────── Voces y tramos ─────────────────────────
@@ -274,6 +409,7 @@ class _Tramo:
     dinamica: str
     barra: bool                 # termina en una barra de compás
     notas: int                  # notas y acordes (no silencios)
+    gradual: bool = False       # está dentro de un crescendo o diminuendo
 
     @property
     def clave(self):
@@ -286,6 +422,7 @@ class _Voz:
     instrumento: str
     tramos: list
     usos: dict = None           # índice del tramo -> uso de patrón o repetición
+    graduales: dict = None      # índice del tramo -> (largo, d0, d1) de un crescendo
 
 
 # ───────────────────────── Preparación ─────────────────────────
@@ -374,7 +511,7 @@ def _buscar_patrones(voces):
             for largo in range(1, MAX_COMPASES_PATRON + 1):
                 tramos_ = voz.tramos[i:i + largo]
                 if len(tramos_) < largo or not tramos_[-1].barra or \
-                        tramos_[-1].dinamica != tramos_[0].dinamica:
+                        tramos_[-1].dinamica != tramos_[0].dinamica or tramos_[-1].gradual:
                     break           # más largo tampoco sirve
                 if sum(t.notas for t in tramos_) >= MIN_NOTAS_PATRON:
                     candidatas.append((largo, v, i, tuple(claves[v][i:i + largo]),
@@ -461,6 +598,16 @@ def _escribir_voz(voz, patrones):
     i = 0
     while i < len(voz.tramos):
         tramo = voz.tramos[i]
+        if i in voz.graduales:
+            largo, d0, d1 = voz.graduales[i]
+            if d0 != dinamica:
+                lineas.append(f"  dinámica {d0}")
+            tipo = "crescendo" if DINAMICAS[d1] > DINAMICAS[d0] else "diminuendo"
+            cuerpo, figura = _escribir_tramos(voz.tramos[i:i + largo], figura, "    ")
+            lineas += [f"  {tipo} {d1} {{"] + cuerpo + ["  }"]
+            dinamica = d1
+            i += largo
+            continue
         if tramo.dinamica != dinamica:
             lineas.append(f"  dinámica {tramo.dinamica}")
             dinamica = tramo.dinamica
@@ -513,14 +660,40 @@ def generar(pieza, detectar_patrones=False, intensidad="legible"):
         for k, eventos in enumerate(separadas):
             nombre = nombre_sin_repetir(base if k == 0 else f"{base}_voz{k + 1}", nombres_usados)
             dinamica = DINAMICA_POR_DEFECTO
-            tramos_ = []
-            for grupo in tramos(linea_de_tiempo(eventos, duracion, compas), compas):
-                velocidades = [n.velocidad for e in grupo for n in e.notas]
-                dinamica = elegir_dinamica(velocidades, dinamica, intensidad)
-                tokens = tuple(_token(e, DINAMICAS[dinamica], intensidad, nombrar) for e in grupo)
+            grupos = tramos(linea_de_tiempo(eventos, duracion, compas), compas)
+            tramos_, graduales = [], {}
+
+            def agregar(grupo, bases, gradual=False):
+                tokens = tuple(_token(e, b, intensidad, nombrar) for e, b in zip(grupo, bases))
                 tramos_.append(_Tramo(tokens, dinamica, grupo[-1].fin % compas == 0,
-                                      sum(1 for e in grupo if e.notas)))
-            voces.append(_Voz(nombre, instrumento, tramos_))
+                                      sum(1 for e in grupo if e.notas), gradual))
+
+            g = 0
+            while g < len(grupos):
+                hallado = _gradual(grupos[g:], dinamica, intensidad)
+                if hallado:
+                    # Si uno que empieza más adelante, dentro de este, ahorra más, se
+                    # espera a ese (el de aquí se comería su principio).
+                    largo, d0, d1, ahorro = hallado
+                    for h in range(g + 1, g + largo):
+                        otro = _gradual(grupos[h:], d0, intensidad)
+                        if otro and otro[3] > ahorro:
+                            hallado = None
+                            break
+                if hallado:
+                    graduales[g] = (largo, d0, d1)
+                    dinamica = d1
+                    sub = grupos[g:g + largo]
+                    for grupo, bases in zip(sub, _bases_graduales(sub, DINAMICAS[d0],
+                                                                  DINAMICAS[d1])):
+                        agregar(grupo, bases, gradual=True)
+                    g += largo
+                    continue
+                velocidades = [n.velocidad for e in grupos[g] for n in e.notas]
+                dinamica = elegir_dinamica(velocidades, dinamica, intensidad)
+                agregar(grupos[g], [DINAMICAS[dinamica]] * len(grupos[g]))
+                g += 1
+            voces.append(_Voz(nombre, instrumento, tramos_, graduales=graduales))
 
     elegidos = _buscar_patrones(voces) if detectar_patrones else []
     patrones, orden = _planear_usos(voces, elegidos, nombres_usados)
