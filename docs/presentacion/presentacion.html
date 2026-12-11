@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Compás: música como código</title>
+<!--
+  Diapositivas de la sustentación. Se convierten a docs/presentacion.pdf con
+  construir.py, que además pone los integrantes (del README), el piano roll de la
+  portada (del himno compilado), la captura del editor y el resaltado del código.
+-->
+<style>
+@page { size: 1280px 720px; margin: 0; }
+:root {
+  --papel: #E6EAE1;
+  --papel-claro: #F5F7F2;
+  --tinta: #1F2A44;
+  --tinta-suave: #56607A;
+  --pauta: #B9C2B3;
+  --azul: #2B4C9B;
+  --granate: #8C2F39;
+  --ocre: #A86F12;
+  --titulo: "EB Garamond", "EB Garamond 12", Garamond, serif;
+  --texto: "Clear Sans", "DejaVu Sans", sans-serif;
+  --mono: "Go Mono", "DejaVu Sans Mono", monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #888; }
+body { font: 23px/1.45 var(--texto); color: var(--tinta); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+.diapo {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  overflow: hidden;
+  background: var(--papel);
+  padding: 64px 80px 70px;
+  page-break-after: always;
+  break-after: page;
+}
+@media screen { .diapo { margin: 0 auto 24px; } }
+
+.diapo h2 {
+  margin: 0 0 30px;
+  text-wrap: balance;
+  font: 400 46px/1.12 var(--titulo);
+  letter-spacing: -0.005em;
+  max-width: 30ch;
+}
+.diapo h3 { margin: 0 0 10px; font: 400 29px/1.2 var(--titulo); }
+.diapo p { margin: 0 0 14px; max-width: 62ch; }
+.pie {
+  position: absolute; left: 80px; right: 80px; bottom: 28px;
+  display: flex; justify-content: space-between;
+  font-size: 15px; color: var(--tinta-suave);
+  border-top: 1px solid var(--pauta); padding-top: 10px;
+}
+.suave { color: var(--tinta-suave); }
+.chico { font-size: 18px; }
+em { font-style: italic; }
+code { font-family: var(--mono); font-size: 0.88em; }
+
+ul.lista { margin: 0; padding: 0; list-style: none; }
+ul.lista li { position: relative; padding-left: 26px; margin-bottom: 14px; }
+ul.lista li::before {
+  content: ""; position: absolute; left: 0; top: 0.55em;
+  width: 14px; height: 8px; border-radius: 3px; background: var(--azul);
+}
+ul.lista.granate li::before { background: var(--granate); }
+
+.columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
+.panel { background: var(--papel-claro); border: 1px solid var(--pauta); border-radius: 6px; padding: 26px 30px; }
+
+/* Código resaltado (mismos colores que el editor) */
+pre.codigo {
+  margin: 0; padding: 18px 24px; align-self: start;
+  background: var(--papel-claro); border-left: 4px solid var(--azul);
+  font: 17.5px/1.5 var(--mono); white-space: pre; overflow: hidden;
+}
+.t-coment { color: #7C8574; font-style: italic; }
+.t-cadena { color: #6A3D7C; }
+.t-clave  { color: var(--tinta); font-weight: 700; }
+.t-nota   { color: #2B4C9B; }
+.t-figura { color: #1F7373; }
+.t-dinam  { color: #8C2F39; font-weight: 600; }
+.t-acento { color: #A86F12; }
+.t-barra  { color: #A1AA9B; }
+.t-num    { color: #5F6E1F; }
+
+/* ── Portada ── */
+.portada { padding: 0; display: grid; grid-template-rows: 1fr 290px; }
+.portada .arriba { padding: 70px 80px 0; }
+.portada h1 { margin: 0; font: italic 400 150px/0.95 var(--titulo); letter-spacing: -0.02em; }
+.portada .lema { margin: 18px 0 0; font: 400 38px/1.2 var(--titulo); max-width: 26ch; }
+.portada .datos { margin-top: 30px; font-size: 20px; color: var(--tinta-suave); line-height: 1.5; }
+.portada .datos strong { color: var(--tinta); font-weight: 500; }
+.rollo { position: relative; background: var(--papel-claro); border-top: 1px solid var(--pauta); }
+.rollo svg { display: block; width: 100%; height: 100%; }
+.rollo .rotulo { position: absolute; right: 0; top: -30px; font-size: 14px; color: var(--tinta-suave); padding-right: 24px; }
+
+/* ── Tablas ── */
+table.tabla { width: 100%; border-collapse: collapse; font-size: 20px; }
+table.tabla th { text-align: left; font-weight: 500; color: var(--tinta-suave); font-size: 17px; padding: 0 16px 10px 0; border-bottom: 1px solid var(--tinta); }
+table.tabla td { padding: 12px 16px 12px 0; vertical-align: top; border-bottom: 1px solid var(--pauta); line-height: 1.35; }
+table.tabla td:first-child { font: 400 26px/1.2 var(--titulo); white-space: nowrap; }
+
+/* ── Arquitectura ── */
+.arquitectura svg { display: block; }
+.arquitectura text { font-family: var(--texto); }
+
+/* ── Cifras ── */
+.cifra { font: 400 64px/1 var(--titulo); }
+.cifra-rotulo { font-size: 18px; color: var(--tinta-suave); margin-top: 6px; }
+
+.cita-error {
+  font: 17px/1.45 var(--mono); background: var(--papel-claro); padding: 12px 16px;
+  box-shadow: inset 4px 0 #C8323F; margin: 0 0 12px;
+}
+.cita-adv { box-shadow: inset 4px 0 #C27C0E; }
+.cita-info { box-shadow: inset 4px 0 #3A73A0; }
+
+.captura { border: 1px solid var(--tinta); border-radius: 6px; overflow: hidden; box-shadow: 0 14px 36px rgba(31, 42, 68, 0.22); }
+.captura img { display: block; width: 100%; }
+
+.referencias { font-size: 17.5px; line-height: 1.42; padding-left: 0; list-style: none; columns: 2; column-gap: 48px; }
+.referencias li { margin-bottom: 12px; break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- 1. Portada -->
+<section class="diapo portada">
+  <div class="arriba">
+    <h1>Compás</h1>
+    <p class="lema">Música como código, con un piano roll que la sigue</p>
+    <div class="datos">
+      <div><strong data-integrantes>Integrantes</strong></div>
+      <div>Lenguajes de Programación 2026-2, Universidad Nacional de Colombia</div>
+      <div>14 de diciembre de 2026</div>
+    </div>
+  </div>
+  <div class="rollo">
+    <svg id="rollo-portada" viewBox="0 0 1280 290" preserveAspectRatio="none"></svg>
+    <span class="rotulo">Himno de la Alegría, compilado desde ejemplos/himno_alegria.cps</span>
+  </div>
+</section>
+
+<!-- 2. Motivación -->
+<section class="diapo">
+  <h2>La música escrita como texto se puede versionar y reutilizar, pero hay que oírla y verla</h2>
+  <div class="columnas">
+    <div>
+      <h3>Como texto</h3>
+      <ul class="lista">
+        <li>Se guarda en git y se compara línea por línea.</li>
+        <li>Lo que se repite se escribe una vez y se nombra.</li>
+        <li>Transponer o invertir una frase es una operación exacta, no un arrastre.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Como piano roll y MIDI</h3>
+      <ul class="lista granate">
+        <li>Se ve la forma de la música y se oye al instante.</li>
+        <li>Es como trabajan los teclados y los programas de audio.</li>
+        <li>Hay millones de MIDI hechos que nadie puede editar como texto.</li>
+      </ul>
+    </div>
+  </div>
+  <p style="margin-top: 34px; font: 400 30px/1.3 var(--titulo); max-width: none;">
+    Compás junta las dos vistas: lo que se cambia en una aparece en la otra.</p>
+  <div class="pie"><span>Motivación</span><span data-n></span></div>
+</section>
+
+<!-- 3. Antecedentes -->
+<section class="diapo">
+  <h2>Antecedentes</h2>
+  <table class="tabla">
+    <thead><tr><th>Herramienta</th><th>Qué es</th><th>Qué tomamos</th></tr></thead>
+    <tbody>
+      <tr><td>LilyPond</td><td>Texto que se convierte en partitura grabada (y en MIDI)</td><td>Escribir notas como texto. Va en un solo sentido.</td></tr>
+      <tr><td>ABC</td><td>Notación compacta para melodías tradicionales</td><td>Barras de compás que se pueden verificar</td></tr>
+      <tr><td>Alda</td><td>Lenguaje para componer en texto y oír por MIDI</td><td>Pistas con instrumento por nombre</td></tr>
+      <tr><td>Sonic Pi</td><td>Programación de sonido en vivo</td><td>Oír mientras se escribe</td></tr>
+      <tr><td>music21</td><td>Biblioteca de Python para analizar música</td><td>Estimar la tonalidad (Krumhansl-Schmuckler)</td></tr>
+    </tbody>
+  </table>
+  <p class="suave chico" style="margin-top: 22px; max-width: none;">Estas herramientas van del texto al sonido o analizan música que ya existe. Ninguna convierte un MIDI en código que se pueda seguir editando en el mismo editor.</p>
+  <div class="pie"><span>Antecedentes</span><span data-n></span></div>
+</section>
+
+<!-- 4. Objetivo -->
+<section class="diapo">
+  <h2>Objetivo</h2>
+  <p style="font: 400 34px/1.3 var(--titulo); max-width: 44ch; margin-bottom: 40px;">
+    Diseñar un lenguaje para escribir, analizar y transformar música, que compile a MIDI,
+    que se pueda reconstruir desde MIDI y que se edite como código o como piano roll.</p>
+  <div class="columnas" style="grid-template-columns: repeat(3, 1fr); gap: 32px;">
+    <div class="panel"><h3>Compilar</h3><p class="chico">Código Compás a MIDI, con errores y advertencias en español que dicen dónde y por qué.</p></div>
+    <div class="panel"><h3>Descompilar</h3><p class="chico">MIDI a código que una persona quiera leer: compases, acordes, patrones y crescendos.</p></div>
+    <div class="panel"><h3>Editar en dos vistas</h3><p class="chico">Código y piano roll sincronizados, sin perder lo que se escribió a mano.</p></div>
+  </div>
+  <div class="pie"><span>Objetivo</span><span data-n></span></div>
+</section>
+
+<!-- 5. El lenguaje -->
+<section class="diapo">
+  <h2>Propuesta: el lenguaje</h2>
+  <div class="columnas" style="grid-template-columns: 1.25fr 1fr; gap: 44px;">
+<pre class="codigo" style="font-size: 16px;"><code class="cps">título "Himno de la Alegría"
+tempo 108
+compás 4/4
+tonalidad do mayor
+
+patrón inicio {
+  mi4:negra mi4 fa4 sol4 | sol4 fa4 mi4 re4 |
+  do4 do4 re4 mi4 |
+}
+pista melodia (piano) {
+  dinámica mp
+  inicio  mi4:negra. re4:corchea re4:blanca |
+  inicio  re4:negra. do4:corchea do4:blanca |
+  dinámica mf
+  puente
+  crescendo f {
+    inicio  re4:negra. do4:corchea do4:blanca> |
+  }
+}</code></pre>
+    <div>
+      <ul class="lista">
+        <li>Notas en español con octava: <code>do4</code>, <code>fa#3</code>, <code>sib4</code>.</li>
+        <li>La duración se hereda de la nota anterior.</li>
+        <li>Patrones con nombre, <code>repetir</code> y transformaciones: transponer, retrogradar, invertir, aumentar, disminuir.</li>
+        <li>Dinámicas, acentos, <code>@velocidad</code>, crescendo y diminuendo.</li>
+        <li>Barras opcionales: si están, se verifica que cada compás sume lo que debe.</li>
+        <li>Cada pista es una voz con su instrumento.</li>
+      </ul>
+      <p class="suave chico">Extracto de ejemplos/himno_alegria.cps</p>
+    </div>
+  </div>
+  <div class="pie"><span>Propuesta</span><span data-n></span></div>
+</section>
+
+<!-- 6. Arquitectura -->
+<section class="diapo arquitectura">
+  <h2>Propuesta: arquitectura</h2>
+  <svg width="1120" height="470" viewBox="0 0 1120 470">
+    <defs>
+      <marker id="punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#1F2A44"/>
+      </marker>
+      <style>
+        .caja { fill: #F5F7F2; stroke: #B9C2B3; stroke-width: 1.5; }
+        .ir { fill: #1F2A44; }
+        .flecha { stroke: #1F2A44; stroke-width: 2; fill: none; marker-end: url(#punta); }
+        .doble { stroke: #1F2A44; stroke-width: 2; fill: none; marker-end: url(#punta); marker-start: url(#punta); }
+        .t { font-size: 19px; fill: #1F2A44; }
+        .t2 { font-size: 14px; fill: #56607A; }
+        .carril { font-size: 17px; fill: #56607A; font-style: italic; }
+        .blanco { font-size: 24px; fill: #F5F7F2; }
+        .blanco2 { font-size: 14px; fill: #B9C2B3; }
+      </style>
+    </defs>
+
+    <!-- Carril de compilar -->
+    <text class="carril" x="0" y="22">Compilar</text>
+    <rect class="caja" x="0" y="40" width="150" height="74" rx="6"/>
+    <text class="t" x="75" y="72" text-anchor="middle">Código</text>
+    <text class="t2" x="75" y="96" text-anchor="middle">.cps</text>
+    <path class="flecha" d="M150 77 H190"/>
+    <rect class="caja" x="192" y="40" width="200" height="74" rx="6"/>
+    <text class="t" x="292" y="72" text-anchor="middle">Léxico y sintaxis</text>
+    <text class="t2" x="292" y="96" text-anchor="middle">ANTLR 4</text>
+    <path class="flecha" d="M392 77 H432"/>
+    <rect class="caja" x="434" y="40" width="180" height="74" rx="6"/>
+    <text class="t" x="524" y="72" text-anchor="middle">Constructor</text>
+    <text class="t2" x="524" y="96" text-anchor="middle">visitor: árbol a IR</text>
+    <path class="flecha" d="M524 114 V184"/>
+
+    <!-- IR -->
+    <rect class="ir" x="404" y="186" width="240" height="96" rx="8"/>
+    <text class="blanco" x="524" y="228" text-anchor="middle">IR</text>
+    <text class="blanco2" x="524" y="254" text-anchor="middle">notas con tiempo, altura, velocidad</text>
+    <text class="blanco2" x="524" y="272" text-anchor="middle">y su lugar en el código</text>
+
+    <!-- Analizador y MIDI de salida -->
+    <path class="flecha" d="M644 214 H700 V114"/>
+    <rect class="caja" x="654" y="40" width="220" height="74" rx="6"/>
+    <text class="t" x="764" y="72" text-anchor="middle">Analizador</text>
+    <text class="t2" x="764" y="96" text-anchor="middle">compases, registro, tonalidad</text>
+    <path class="flecha" d="M874 77 H914"/>
+    <rect class="caja" x="916" y="40" width="160" height="74" rx="6"/>
+    <text class="t" x="996" y="72" text-anchor="middle">MIDI</text>
+    <text class="t2" x="996" y="96" text-anchor="middle">tipo 1, con mido</text>
+
+    <!-- Carril de descompilar -->
+    <text class="carril" x="0" y="352">Descompilar</text>
+    <rect class="caja" x="0" y="370" width="150" height="74" rx="6"/>
+    <text class="t" x="75" y="402" text-anchor="middle">MIDI</text>
+    <text class="t2" x="75" y="426" text-anchor="middle">tipo 0 o 1</text>
+    <path class="flecha" d="M150 407 H190"/>
+    <rect class="caja" x="192" y="370" width="200" height="74" rx="6"/>
+    <text class="t" x="292" y="402" text-anchor="middle">Lector MIDI</text>
+    <text class="t2" x="292" y="426" text-anchor="middle">cuantiza, estima tonalidad</text>
+    <path class="flecha" d="M392 407 H470 V284"/>
+    <path class="flecha" d="M578 284 V407 H652"/>
+    <rect class="caja" x="654" y="370" width="220" height="74" rx="6"/>
+    <text class="t" x="764" y="402" text-anchor="middle">Generador</text>
+    <text class="t2" x="764" y="426" text-anchor="middle">voces, patrones, crescendos</text>
+    <path class="flecha" d="M874 407 H914"/>
+    <rect class="caja" x="916" y="370" width="160" height="74" rx="6"/>
+    <text class="t" x="996" y="402" text-anchor="middle">Código</text>
+    <text class="t2" x="996" y="426" text-anchor="middle">.cps legible</text>
+
+    <!-- Editor -->
+    <rect class="caja" x="896" y="186" width="224" height="96" rx="6" style="stroke: #2B4C9B; stroke-width: 2"/>
+    <text class="t" x="1008" y="222" text-anchor="middle">Editor web</text>
+    <text class="t2" x="1008" y="246" text-anchor="middle">código, piano roll y sonido</text>
+    <text class="t2" x="1008" y="266" text-anchor="middle">servidor Flask</text>
+    <path class="doble" d="M648 234 H892"/>
+  </svg>
+  <div class="pie"><span>Propuesta</span><span data-n></span></div>
+</section>
+
+<!-- 7. Gramática, IR y análisis -->
+<section class="diapo">
+  <h2>Implementación: gramática, IR y análisis</h2>
+  <div class="columnas" style="gap: 48px;">
+    <ul class="lista">
+      <li><strong>Gramática ANTLR 4:</strong> 22 reglas sintácticas y 8 léxicas. Los mensajes de ANTLR se traducen a español.</li>
+      <li><strong>IR:</strong> cada nota tiene inicio y duración en ticks (480 por negra), altura MIDI, velocidad y el lugar del código de donde salió.</li>
+      <li><strong>Constructor:</strong> expande patrones, repeticiones y transformaciones; calcula dinámicas y crescendos.</li>
+      <li><strong>Analizador:</strong> revisa la pieza completa y clasifica cada hallazgo.</li>
+    </ul>
+    <div>
+      <p class="chico suave" style="margin-bottom: 10px;">Tres niveles de diagnóstico:</p>
+      <p class="cita-error">línea 4, columna 1: el archivo terminó sin cerrar un bloque: falta '}'</p>
+      <p class="cita-error">el compás 4 de 'melodia' suma 6 tiempos; un compás de 4/4 tiene 4 tiempos</p>
+      <p class="cita-error cita-adv">violin: fa3 está por debajo de su registro (sol3 a sol7)</p>
+      <p class="cita-error cita-info">fa#4 no pertenece a do mayor</p>
+      <p class="chico suave">Error: no se puede compilar. Advertencia: suena, pero quizá no es lo que se quería. Información: un dato útil.</p>
+    </div>
+  </div>
+  <div class="pie"><span>Implementación</span><span data-n></span></div>
+</section>
+
+<!-- 8. MIDI -->
+<section class="diapo">
+  <h2>Implementación: MIDI de ida y vuelta</h2>
+  <div class="columnas">
+    <div class="panel">
+      <h3>Compilar a MIDI</h3>
+      <ul class="lista">
+        <li>Archivo tipo 1: una pista de tempo, compás y armadura, y una por voz.</li>
+        <li>Un canal por pista, sin el 10 (percusión).</li>
+        <li>Instrumento por programa General MIDI.</li>
+        <li>Notas iguales que se pisan se vuelven a atacar.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>Importar MIDI</h3>
+      <ul class="lista granate">
+        <li>Tipos 0 y 1. Empareja inicios y finales, también con velocidad 0 o sin final.</li>
+        <li>Cuantiza a semicorchea, la figura más corta de Compás.</li>
+        <li>Tonalidad de la armadura o, si no hay, estimada con Krumhansl-Schmuckler.</li>
+        <li>Instrumento por familia General MIDI; la percusión se ignora con aviso.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pie"><span>Implementación</span><span data-n></span></div>
+</section>
+
+<!-- 9. Generador -->
+<section class="diapo">
+  <h2>Implementación: de MIDI a código legible</h2>
+  <div class="columnas" style="grid-template-columns: 1fr 1.1fr; gap: 44px;">
+    <div>
+      <ul class="lista chico">
+        <li>Notas que empiezan y terminan juntas: un acorde.</li>
+        <li>Notas que se pisan: otra voz, como otra pista.</li>
+        <li>Silencios y ligaduras partidos en las barras de compás.</li>
+        <li>Una dinámica por compás; donde suben poco a poco, <code>crescendo</code>.</li>
+        <li>Compases repetidos: patrones o <code>repetir</code>, eligiendo lo que más texto ahorra.</li>
+      </ul>
+      <div style="display: flex; gap: 40px; margin-top: 26px;">
+        <div><div class="cifra">707 → 445</div><div class="cifra-rotulo">líneas de un MIDI de karaoke real<br>(1758 notas, 3 pistas)</div></div>
+        <div><div class="cifra">19</div><div class="cifra-rotulo">patrones<br>y 39 repetir</div></div>
+      </div>
+    </div>
+<div>
+<pre class="codigo" style="font-size: 14.5px;"><code class="cps">patrón motivo_1 {
+  re5 sol4:corchea la4 si4 do5 |
+  re5:negra sol4 sol4 |
+  mi5 do5:corchea re5 mi5 fa#5 |
+  sol5:negra sol4 sol4 |
+  do5 re5:corchea do5 si4 la4 |
+  si4:negra do5:corchea si4 la4 sol4 |
+}
+
+pista mano_derecha (piano) {
+  dinámica mp
+  motivo_1
+  fa#4 sol4:corchea la4 si4 sol4 | la4:blanca. |
+  dinámica mf
+  motivo_1
+  …
+}</code></pre>
+    <p class="suave chico" style="margin-top: 8px;">Extracto de ejemplos/midi/minueto_en_sol.mid importado</p>
+</div>
+  </div>
+  <div class="pie"><span>Implementación</span><span data-n></span></div>
+</section>
+
+<!-- 10. Editor -->
+<section class="diapo">
+  <h2>Implementación: el editor bidireccional</h2>
+  <div class="columnas" style="grid-template-columns: 2.4fr 1fr; gap: 32px; align-items: start; margin: -8px -40px 0 -40px;">
+    <div class="captura"><img src="editor.png" alt="El editor de Compás con el Himno de la Alegría"></div>
+    <ul class="lista chico">
+      <li><strong>Código → rollo:</strong> compila 250 ms después de la última tecla. Los errores se subrayan y sus notas salen en rojo.</li>
+      <li><strong>Rollo → código:</strong> si solo cambia la altura, se edita ese nombre y nada más. Mover, agregar o borrar reescribe el código, con Deshacer.</li>
+      <li><strong>Sonido</strong> con Web Audio, sin internet. La nota que suena se marca en las dos vistas.</li>
+    </ul>
+  </div>
+  <div class="pie"><span>Implementación</span><span data-n></span></div>
+</section>
+
+<!-- 11. Pruebas -->
+<section class="diapo">
+  <h2>Pruebas y validación</h2>
+  <div class="columnas" style="grid-template-columns: 1fr 1.3fr; gap: 56px;">
+    <div>
+      <div class="cifra">158</div>
+      <div class="cifra-rotulo" style="margin-bottom: 22px;">casos automáticos en 7 archivos, con <code>pruebas/correr_todas.sh</code></div>
+      <table class="tabla" style="font-size: 18px;">
+        <tbody>
+          <tr><td style="font: 18px var(--texto);">Sintaxis</td><td>9</td></tr>
+          <tr><td style="font: 18px var(--texto);">Constructor</td><td>26</td></tr>
+          <tr><td style="font: 18px var(--texto);">Analizador</td><td>16</td></tr>
+          <tr><td style="font: 18px var(--texto);">Salida MIDI</td><td>21</td></tr>
+          <tr><td style="font: 18px var(--texto);">Entrada MIDI</td><td>32</td></tr>
+          <tr><td style="font: 18px var(--texto);">Generador</td><td>30</td></tr>
+          <tr><td style="font: 18px var(--texto);">Servidor</td><td>24</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3>Ida y vuelta</h3>
+      <ul class="lista chico">
+        <li>Los ejemplos: código → IR → código → IR, la misma IR.</li>
+        <li><code>.cps → .mid → .cps → .mid</code>: las mismas notas y velocidades.</li>
+        <li>Dos MIDI de dominio público escritos fuera de Compás, uno tocado "a mano", vuelven exactamente a la partitura.</li>
+        <li>El MIDI de karaoke de 1758 notas: el código generado da las mismas notas.</li>
+        <li>Seis programas con errores de sintaxis comparan el mensaje esperado.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pie"><span>Pruebas y validación</span><span data-n></span></div>
+</section>
+
+<!-- 12. Conclusiones -->
+<section class="diapo">
+  <h2>Conclusiones y trabajo futuro</h2>
+  <div class="columnas">
+    <div>
+      <h3>Conclusiones</h3>
+      <ul class="lista">
+        <li>Una representación intermedia común dejó trabajar a tres personas en paralelo.</li>
+        <li>Guardar en cada nota su lugar en el código es lo que permite editar en dos vistas.</li>
+        <li>Lo difícil no fue compilar a MIDI, sino lo contrario: escribir código que una persona quiera leer.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Trabajo futuro</h3>
+      <ul class="lista granate">
+        <li>Tresillos y figuras más cortas que la semicorchea.</li>
+        <li>Carril de velocidades y botones de transformación en el piano roll.</li>
+        <li>Exportar a partitura (MusicXML o LilyPond).</li>
+        <li>Batería y cambios de tempo dentro de la pieza.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pie"><span>Conclusiones</span><span data-n></span></div>
+</section>
+
+<!-- 13. Referencias -->
+<section class="diapo">
+  <h2>Referencias</h2>
+  <ul class="referencias">
+    <li>Parr, T. (2013). <em>The Definitive ANTLR 4 Reference</em>. Pragmatic Bookshelf.</li>
+    <li>MIDI Manufacturers Association (1996). <em>The Complete MIDI 1.0 Detailed Specification</em> (incluye Standard MIDI Files y General MIDI).</li>
+    <li>Krumhansl, C. L. (1990). <em>Cognitive Foundations of Musical Pitch</em>. Oxford University Press.</li>
+    <li>Nienhuys, H.-W. y Nieuwenhuizen, J. (2003). LilyPond, a system for automated music engraving. <em>XIV Colloquium on Musical Informatics</em>.</li>
+    <li>Walshaw, C. (2011). <em>The abc music standard 2.1</em>. abcnotation.com.</li>
+    <li>Yarwood, D. <em>Alda: a music programming language</em>. alda.io.</li>
+    <li>Aaron, S. <em>Sonic Pi</em>. sonic-pi.net.</li>
+    <li>Cuthbert, M. S. y Ariza, C. (2010). music21: A Toolkit for Computer-Aided Musicology and Symbolic Music Data. <em>ISMIR 2010</em>.</li>
+    <li>Bjørndalen, O. M. y colaboradores. <em>Mido: MIDI Objects for Python</em>. mido.readthedocs.io.</li>
+    <li>W3C. <em>Web Audio API</em>. w3.org/TR/webaudio.</li>
+  </ul>
+  <div class="pie"><span>Referencias</span><span data-n></span></div>
+</section>
+
+<script>
+// Números de página en el pie.
+document.querySelectorAll(".diapo").forEach((d, i, todas) => {
+  const n = d.querySelector("[data-n]");
+  if (n) n.textContent = `${i + 1} / ${todas.length}`;
+});
+
+// Piano roll de la portada a partir de la IR (lo llama construir.py).
+function dibujarRollo(pieza, compases) {
+  const svg = document.getElementById("rollo-portada");
+  const W = 1280, H = 290, colores = ["#2B4C9B", "#8C2F39"];
+  const [num, den] = pieza.config.compas;
+  const porCompas = num * 1920 / den, fin = compases * porCompas;
+  const notas = pieza.pistas.flatMap((p, i) => p.notas.filter((n) => n.inicio < fin).map((n) => ({ ...n, i })));
+  const alta = Math.max(...notas.map((n) => n.altura)) + 2, baja = Math.min(...notas.map((n) => n.altura)) - 2;
+  const fila = (H - 24) / (alta - baja + 1), x = (t) => 40 + (W - 80) * t / fin, y = (a) => 12 + (alta - a) * fila;
+  let s = "";
+  for (let a = baja; a <= alta; a++) {
+    if ([1, 3, 6, 8, 10].includes(a % 12)) s += `<rect x="0" y="${y(a)}" width="${W}" height="${fila}" fill="#E6EAE1" opacity="0.7"/>`;
+  }
+  for (let c = 0; c <= compases; c++) {
+    s += `<line x1="${x(c * porCompas)}" x2="${x(c * porCompas)}" y1="0" y2="${H}" stroke="#B9C2B3" stroke-width="1"/>`;
+  }
+  for (const n of notas) {
+    const w = Math.max(4, x(Math.min(fin, n.inicio + n.duracion)) - x(n.inicio) - 2);
+    s += `<rect x="${x(n.inicio) + 1}" y="${y(n.altura) + 1}" width="${w}" height="${fila - 2}" rx="${Math.min(4, fila / 2)}" fill="${colores[n.i % 2]}" opacity="${0.45 + 0.55 * n.velocidad / 127}"/>`;
+  }
+  svg.innerHTML = s;
+}
+</script>
+</body>
+</html>
