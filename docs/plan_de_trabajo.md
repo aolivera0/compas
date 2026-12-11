@@ -67,8 +67,8 @@ Cada persona es **dueña** de sus archivos: los demás no los editan sin avisar.
       acordes, silencios, figuras, nombres según la tonalidad, omitir duraciones repetidas,
       dinámicas legibles). Luego, detección de compases repetidos → patrones.
 - [ ] **Dom 13** — ~~Prueba de ida y vuelta (`.cps → .mid → .cps → .mid`, mismas notas)~~
-      (hecha, en `probar_generador.py`); 2 MIDI de dominio público en `ejemplos/midi/`
-      (el `.cps` lo genera `empaquetar.sh`); ~~`empaquetar.sh` que arma el zip~~ (hecho);
+      (hecha, en `probar_generador.py`); ~~2 MIDI de dominio público en `ejemplos/midi/`~~
+      (hechos con `ejemplos/midi/crear.py`; el `.cps` lo genera `empaquetar.sh`); ~~`empaquetar.sh` que arma el zip~~ (hecho);
       diapositivas de MIDI y pruebas.
 
 ### Persona 3 — Editor web y servidor

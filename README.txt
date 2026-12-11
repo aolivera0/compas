@@ -96,7 +96,9 @@ reservados y no pueden usarse como nombres de patrón o de pista.
     compas/servidor.py         servidor Flask del editor (rutas en docs/formato_json.md)
     web/                       editor: código + piano roll + sonido (Web Audio, sin internet)
     ejemplos/                  programas de ejemplo; en el zip, también ejemplos/salidas/
-                               (.mid y .json generados) y ejemplos/midi/ (MIDI -> .cps)
+                               (.mid y .json generados) y los .cps de ejemplos/midi/
+    ejemplos/midi/             dos MIDI de obras de dominio público (Minueto en sol y
+                               Greensleeves), escritos con mido por crear.py, para importar
     empaquetar.sh              arma el zip de la entrega
     pruebas/                   pruebas automáticas y casos con errores
     docs/formato_json.md       formato de intercambio entre el editor y Python

@@ -7,6 +7,7 @@ __pycache__/
 /*.mid
 /*.zip
 salida/
+ejemplos/midi/*.cps
 
 # Editores y sistema
 .idea/
