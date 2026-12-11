@@ -9,7 +9,7 @@
 //                     "Deshacer" para volver al texto anterior.
 // Las compilaciones nunca regeneran el código, así que no hay bucles.
 
-import { Editor } from "./editor.js";
+import { Editor, resaltar } from "./editor.js";
 import { PianoRoll } from "./pianoroll.js";
 import { Sonido } from "./sonido.js";
 
@@ -24,6 +24,7 @@ const TONALIDADES_CON_BEMOLES = {
   menor: ["re", "sol", "do", "fa", "sib", "mib", "lab"],
 };
 const GUARDADO = "compas.codigo";
+const AYUDA_VISTA = "compas.ayudaVista";
 const ESPERA_MS = 250;
 
 const estado = {
@@ -332,9 +333,28 @@ function animar() {
 
 $("tocar").addEventListener("click", () => (estado.tocando ? parar() : tocar()));
 document.addEventListener("keydown", (e) => {
+  if (e.key === "F1") { e.preventDefault(); abrirAyuda(); return; }
+  if ($("ayuda").open) return;
   const enCampo = e.target.closest?.("textarea, input, select, button");
   if (e.key === " " && !enCampo) { e.preventDefault(); estado.tocando ? parar() : tocar(); }
 });
+
+// ───────────────────────── Ayuda ─────────────────────────
+
+for (const codigo of document.querySelectorAll("#ayuda code.cps")) {
+  codigo.innerHTML = resaltar(codigo.textContent);
+}
+
+function abrirAyuda() {
+  const ayuda = $("ayuda");
+  if (!ayuda.open) ayuda.showModal();
+  localStorage.setItem(AYUDA_VISTA, "1");
+}
+
+$("abrir-ayuda").addEventListener("click", abrirAyuda);
+// Un clic fuera de la ventana (en el fondo oscuro) la cierra.
+$("ayuda").addEventListener("click", (e) => { if (e.target === $("ayuda")) $("ayuda").close(); });
+$("ayuda").addEventListener("close", () => $("abrir-ayuda").focus());
 
 // ───────────────────────── MIDI y ejemplos ─────────────────────────
 
@@ -418,6 +438,7 @@ async function iniciar() {
   const inicial = guardado ?? ejemplos.find((x) => x.nombre === "himno_alegria")?.codigo ?? "";
   editor.poner(inicial);
   compilarLuego(true);
+  if (!localStorage.getItem(AYUDA_VISTA)) abrirAyuda();     // la primera vez
 }
 
 iniciar();
