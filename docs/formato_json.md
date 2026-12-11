@@ -63,6 +63,7 @@ El servidor sirve también los archivos de `web/` (`GET /` es `web/index.html`).
 
 | Ruta | Envía | Recibe |
 |---|---|---|
+| `GET /ejemplos` | — | `[{ "nombre": "himno_alegria", "codigo": "..." }, ...]` (los `.cps` de `ejemplos/`) |
 | `POST /compilar` | `{ "codigo": "..." }` | pieza + `"diagnosticos": [...]` |
 | `POST /generar` | pieza (+ `"opciones"` opcional) | `{ "codigo": "..." }` |
 | `POST /importar` | formulario multipart: `archivo` (.mid), `patrones`, `intensidad` opcionales | `{ "codigo": "..." }` + pieza + diagnósticos |

@@ -6,6 +6,7 @@ Rutas (formato en docs/formato_json.md):
 
     GET  /            web/index.html (o una página de espera si el editor no existe aún)
     GET  /<archivo>   archivos de web/ (js, css, vendor/...)
+    GET  /ejemplos    [{nombre, codigo}] de ejemplos/*.cps, para el menú del editor
     POST /compilar    {codigo}                   -> {config, pistas, diagnosticos}
     POST /generar     {config, pistas, opciones} -> {codigo}
     POST /importar    archivo .mid (multipart)   -> {codigo, config, pistas, diagnosticos}
@@ -29,6 +30,7 @@ from .midi_salida import a_bytes
 from .procesar import procesar
 
 WEB = Path(__file__).resolve().parent.parent / "web"
+EJEMPLOS = Path(__file__).resolve().parent.parent / "ejemplos"
 MAX_BYTES = 5 * 1024 * 1024          # código o MIDI de hasta 5 MB
 
 app = Flask(__name__, static_folder=None)
@@ -102,6 +104,13 @@ def inicio():
     if (WEB / "index.html").is_file():
         return send_from_directory(WEB, "index.html")
     return Response(_ESPERA, mimetype="text/html")
+
+
+@app.get("/ejemplos")
+def ejemplos():
+    """Los programas de ejemplos/*.cps, para el menú del editor: [{nombre, codigo}]."""
+    return jsonify([{"nombre": ruta.stem, "codigo": ruta.read_text(encoding="utf-8")}
+                    for ruta in sorted(EJEMPLOS.glob("*.cps"))])
 
 
 @app.get("/<path:archivo>")

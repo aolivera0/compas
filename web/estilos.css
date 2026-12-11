@@ -1,0 +1,218 @@
+/* Compás: el piano roll como un rollo de pianola (papel perforado), el código como
+   tinta sobre papel. Solo fuentes del sistema: la sustentación puede no tener internet. */
+
+:root {
+  --papel: #E6EAE1;
+  --papel-claro: #F5F7F2;
+  --tinta: #1F2A44;
+  --tinta-suave: #56607A;
+  --pauta: #B9C2B3;
+  --error: #C8323F;
+  --advertencia: #C27C0E;
+  --info: #3A73A0;
+  --foco: #2B4C9B;
+
+  --mono: ui-monospace, "Cascadia Code", "Source Code Pro", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", "Noto Sans", "DejaVu Sans", sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "DejaVu Serif", Georgia, serif;
+
+  --codigo-tam: 14px;
+  --codigo-alto: 1.6;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: var(--papel);
+  color: var(--tinta);
+  font: 15px/1.4 var(--sans);
+}
+
+button, select, input { font: inherit; color: inherit; }
+
+button, select {
+  border: 1px solid var(--pauta);
+  border-radius: 6px;
+  background: var(--papel-claro);
+  padding: 0.3rem 0.7rem;
+  cursor: pointer;
+}
+button:hover, select:hover { border-color: var(--tinta-suave); }
+button:disabled { opacity: 0.5; cursor: default; }
+:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+
+/* ── Barra superior ── */
+
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  padding: 0.6rem 1.2rem;
+  border-bottom: 1px solid var(--pauta);
+}
+
+.marca {
+  margin: 0 1rem 0 0;
+  font: italic 600 1.7rem/1 var(--serif);
+  letter-spacing: 0.01em;
+}
+
+.campo { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--tinta-suave); }
+.campo select { color: var(--tinta); }
+
+.reproduccion { margin-left: auto; display: flex; align-items: center; gap: 0.7rem; }
+
+.principal {
+  min-width: 6.5rem;
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--papel-claro);
+  font-weight: 600;
+}
+.principal:hover { background: #2E3D60; border-color: #2E3D60; }
+.principal[aria-pressed="true"] { background: var(--papel-claro); color: var(--tinta); border-color: var(--tinta); }
+
+.reloj { font: 500 1rem var(--mono); font-variant-numeric: tabular-nums; min-width: 3.5em; }
+
+/* ── Espacio de trabajo: código a la izquierda, rollo a la derecha ── */
+
+.espacio {
+  display: grid;
+  grid-template-columns: minmax(320px, 2fr) 3fr;
+  min-height: 0;
+}
+
+.codigo {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 0;
+  border-right: 1px solid var(--pauta);
+  background: var(--papel-claro);
+}
+
+/* Editor: textarea transparente sobre dos capas (marcas y resaltado) con la misma métrica. */
+.editor { position: relative; min-height: 0; overflow: hidden; }
+
+.capa {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 1rem 1.2rem 3rem;
+  border: 0;
+  font: var(--codigo-tam)/var(--codigo-alto) var(--mono);
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+}
+
+#marcas, #resaltado { pointer-events: none; overflow: hidden; }
+#marcas { color: transparent; }
+#resaltado { color: var(--tinta); }
+
+#texto {
+  resize: none;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--tinta);
+  outline: none;
+}
+#texto::selection { background: rgba(43, 76, 155, 0.22); color: transparent; }
+
+/* Resaltado de sintaxis */
+.t-coment { color: #7C8574; font-style: italic; }
+.t-cadena { color: #6A3D7C; }
+.t-clave  { color: var(--tinta); font-weight: 700; }
+.t-nota   { color: #2B4C9B; }
+.t-figura { color: #1F7373; }
+.t-dinam  { color: #8C2F39; font-weight: 600; }
+.t-acento { color: #A86F12; }
+.t-barra  { color: #A1AA9B; }
+.t-num    { color: #5F6E1F; }
+
+/* Marcas: diagnósticos subrayados y notas que suenan */
+#marcas mark { color: transparent; background: none; border-radius: 2px; }
+#marcas .m-error       { text-decoration: underline wavy var(--error) 1.5px; text-underline-offset: 3px; }
+#marcas .m-advertencia { text-decoration: underline wavy var(--advertencia) 1.5px; text-underline-offset: 3px; }
+#marcas .m-info        { text-decoration: underline dotted var(--info) 1.5px; text-underline-offset: 3px; }
+#marcas .m-suena       { background: rgba(168, 111, 18, 0.28); }
+#marcas .m-elegida     { background: rgba(43, 76, 155, 0.16); }
+
+/* Lista de mensajes */
+.mensajes {
+  margin: 0;
+  padding: 0.4rem 0;
+  list-style: none;
+  max-height: 11rem;
+  overflow: auto;
+  border-top: 1px solid var(--pauta);
+  background: var(--papel);
+  font-size: 0.9rem;
+}
+.mensajes:empty { display: none; }
+.mensajes li {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: 0.6rem;
+  padding: 0.25rem 1.2rem;
+  cursor: pointer;
+}
+.mensajes li:hover { background: var(--papel-claro); }
+.mensajes .donde { color: var(--tinta-suave); font-family: var(--mono); font-size: 0.85em; }
+.mensajes li::before { content: none; }
+.mensajes .error { box-shadow: inset 3px 0 var(--error); }
+.mensajes .advertencia { box-shadow: inset 3px 0 var(--advertencia); }
+.mensajes .info { box-shadow: inset 3px 0 var(--info); }
+
+/* ── Rollo ── */
+
+.rollo { display: grid; grid-template-rows: auto 1fr; min-height: 0; }
+
+.herramientas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--pauta);
+}
+.zoom { display: flex; gap: 0.3rem; margin-left: auto; }
+.zoom button { width: 2.2rem; padding: 0.3rem 0; }
+
+.lienzo-caja { position: relative; min-height: 0; overflow: hidden; outline: none; }
+.lienzo-caja:focus-visible { box-shadow: inset 0 0 0 2px var(--foco); }
+#lienzo { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+
+/* ── Barra de estado ── */
+
+.estado {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 2.4rem;
+  padding: 0.3rem 1.2rem;
+  border-top: 1px solid var(--pauta);
+  color: var(--tinta-suave);
+  font-size: 0.9rem;
+}
+.estado .con-errores { color: var(--error); font-weight: 600; }
+.aviso { color: var(--tinta); }
+#deshacer { padding: 0.15rem 0.6rem; }
+
+/* ── Pantallas angostas: uno debajo del otro ── */
+
+@media (max-width: 900px) {
+  body { grid-template-rows: auto auto auto; height: auto; }
+  .espacio { grid-template-columns: 1fr; }
+  .codigo { border-right: 0; border-bottom: 1px solid var(--pauta); height: 55vh; }
+  .rollo { height: 70vh; }
+  .reproduccion { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; }
+}

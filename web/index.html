@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compás</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <h1 class="marca">Compás</h1>
+    <label class="campo">Ejemplo
+      <select id="ejemplos"><option value="">Elegir…</option></select>
+    </label>
+    <button id="abrir" type="button">Abrir MIDI</button>
+    <input id="archivo" type="file" accept=".mid,.midi,audio/midi" hidden>
+    <button id="descargar" type="button">Descargar MIDI</button>
+    <div class="reproduccion">
+      <button id="tocar" type="button" class="principal" aria-pressed="false">Tocar</button>
+      <span id="reloj" class="reloj" aria-label="Tiempo de reproducción">0:00</span>
+    </div>
+  </header>
+
+  <main class="espacio">
+    <section class="codigo" aria-label="Código">
+      <div class="editor">
+        <pre id="marcas" class="capa" aria-hidden="true"></pre>
+        <pre id="resaltado" class="capa" aria-hidden="true"></pre>
+        <textarea id="texto" class="capa" spellcheck="false" autocapitalize="off"
+                  autocomplete="off" wrap="off" aria-label="Código Compás"></textarea>
+      </div>
+      <ul id="mensajes" class="mensajes" aria-live="polite"></ul>
+    </section>
+
+    <section class="rollo" aria-label="Piano roll">
+      <div class="herramientas">
+        <label class="campo">Pista <select id="pista"></select></label>
+        <label class="campo">Instrumento <select id="instrumento"></select></label>
+        <button id="nueva-pista" type="button">Nueva pista</button>
+        <label class="campo">Nota nueva
+          <select id="figura">
+            <option value="1920">redonda</option>
+            <option value="960">blanca</option>
+            <option value="480" selected>negra</option>
+            <option value="240">corchea</option>
+            <option value="120">semicorchea</option>
+          </select>
+        </label>
+        <div class="zoom">
+          <button id="alejar" type="button" aria-label="Alejar">−</button>
+          <button id="acercar" type="button" aria-label="Acercar">+</button>
+        </div>
+      </div>
+      <div id="lienzo-caja" class="lienzo-caja" tabindex="0"
+           aria-label="Piano roll: clic para poner una nota, arrastrar para moverla, borde derecho para alargarla, Suprimir para borrarla">
+        <canvas id="lienzo"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <footer class="estado">
+    <span id="estado">Cargando…</span>
+    <span id="aviso" class="aviso"></span>
+    <button id="deshacer" type="button" hidden>Deshacer</button>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
