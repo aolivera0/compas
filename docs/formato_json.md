@@ -56,14 +56,34 @@ las pruebas.
 
 `tipo` es `error`, `advertencia` o `info`. `linea`, `columna` y `compas` son opcionales.
 
-## Rutas del servidor (previstas)
+## Rutas del servidor
+
+`python -m compas servidor` (puerto 5000; `--puerto`, y `--depurar` solo para desarrollar).
+El servidor sirve también los archivos de `web/` (`GET /` es `web/index.html`).
 
 | Ruta | Envía | Recibe |
 |---|---|---|
 | `POST /compilar` | `{ "codigo": "..." }` | pieza + `"diagnosticos": [...]` |
-| `POST /generar` | pieza | `{ "codigo": "..." }` (`generador.generar(pieza)`: sin patrones, intensidad legible) |
-| `POST /importar` | archivo `.mid` (multipart) | `{ "codigo": "..." }` + pieza + diagnósticos (`midi_entrada.desde_bytes`) |
-| `POST /exportar` | `{ "codigo": "..." }` | archivo `.mid` (`midi_salida.a_bytes`) |
+| `POST /generar` | pieza (+ `"opciones"` opcional) | `{ "codigo": "..." }` |
+| `POST /importar` | formulario multipart: `archivo` (.mid), `patrones`, `intensidad` opcionales | `{ "codigo": "..." }` + pieza + diagnósticos |
+| `POST /exportar` | `{ "codigo": "..." }` | archivo `.mid` (`audio/midi`, nombre según el título) |
 
-Si el código tiene errores de sintaxis, `/compilar` devuelve solo `diagnosticos` y el
-piano roll conserva su último estado válido.
+- **`/compilar`:** cada nota trae su `origen` en el código. Si hay errores de sintaxis
+  devuelve solo `diagnosticos` y el piano roll conserva su último estado válido. Si los
+  errores son del constructor (patrón no definido, ...), devuelve la pieza parcial y los
+  diagnósticos.
+- **`/generar`:** `"opciones": {"patrones": false, "intensidad": "legible"}` son los valores
+  por defecto. Con `"intensidad": "exacta"` el código conserva cada velocidad (útil si el
+  piano roll edita velocidades). El `origen` de las notas se ignora, así que se puede enviar
+  la pieza tal como la devolvió `/compilar`. Valores imposibles (altura fuera de 0..127,
+  duración 0, ...) responden 400.
+- **`/importar`:** por defecto con patrones e intensidad legible. La pieza que devuelve es
+  la del **código generado** (compilado otra vez), así que cada nota trae su `origen` en
+  ese código. Los diagnósticos son los de la importación más los del código.
+- **`/exportar`:** si el código tiene errores responde 422 con los diagnósticos.
+
+Códigos de respuesta: los errores del usuario (código con errores, MIDI dañado) responden
+**200** con los diagnósticos, para que el editor los muestre. **400**: petición mal formada
+(falta el JSON o el archivo, valores imposibles). **413**: más de 5 MB. **422**:
+`/exportar` con errores. En todos los casos de error el cuerpo es
+`{"diagnosticos": [...]}`.

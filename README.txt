@@ -31,7 +31,7 @@ El parser ya está generado en compas/generado/. Si se cambia gramatica/Compas.g
     .venv/bin/python -m compas importar cancion.mid                  # -> cancion.cps con patrones
     .venv/bin/python -m compas importar cancion.mid --intensidad exacta   # con @n: mismas velocidades
     .venv/bin/python -m compas importar cancion.mid --ir             # IR importada (JSON)
-    .venv/bin/python -m compas servidor                              # editor web             (pendiente)
+    .venv/bin/python -m compas servidor                              # http://127.0.0.1:5000/  (editor: pendiente)
 
 Pruebas:
 
@@ -93,7 +93,7 @@ reservados y no pueden usarse como nombres de patrón o de pista.
     compas/midi_salida.py      IR -> MIDI tipo 1
     compas/midi_entrada.py     MIDI -> IR (tipo 0 y 1)
     compas/generador.py        IR -> código Compás (voces, patrones)
-    compas/servidor.py         servidor Flask del editor               (pendiente)
+    compas/servidor.py         servidor Flask del editor (rutas en docs/formato_json.md)
     web/                       editor con piano roll                   (pendiente)
     ejemplos/                  programas de ejemplo; en el zip, también ejemplos/salidas/
                                (.mid y .json generados) y ejemplos/midi/ (MIDI -> .cps)
