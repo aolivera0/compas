@@ -177,6 +177,66 @@ def percusion_se_ignora():
                                        "Compás no tiene batería"]
 
 
+# ───────────────────────── MIDI de ejemplo (ejemplos/midi/) ─────────────────────────
+
+def _crear():
+    """El script que escribió los MIDI de ejemplo: de ahí salen las notas esperadas."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("crear", RAIZ / "ejemplos/midi/crear.py")
+    modulo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modulo)
+    return modulo
+
+
+def _sin_velocidad(notas):
+    return sorted((inicio, dur, alt) for inicio, dur, alt, *_ in notas)
+
+
+def _ida_y_vuelta_por_codigo(pieza):
+    """El código generado compila sin errores y da las mismas notas."""
+    from compas.generador import generar
+    otra, diagnosticos = procesar(generar(pieza, detectar_patrones=True, intensidad="exacta"))
+    assert otra is not None and not de_tipo(diagnosticos, ERROR), [str(d) for d in diagnosticos]
+    for p, q in zip(pieza.pistas, otra.pistas):
+        assert sorted(tuplas(p)) == sorted(tuplas(q)), p.nombre
+
+
+@prueba
+def ejemplo_minueto_tipo_1():
+    crear = _crear()
+    pieza, d = desde_midi(mido.MidiFile(RAIZ / "ejemplos/midi/minueto_en_sol.mid"))
+    assert pieza is not None and not de_tipo(d, ERROR) and not de_tipo(d, ADVERTENCIA), \
+        [str(x) for x in d]
+    c = pieza.config
+    assert (c.titulo, c.tempo, c.compas, c.tonalidad, c.ppq) == \
+           ("Minuet in G", 112, (3, 4), ("sol", "mayor"), 480), c
+    assert [(p.nombre, p.instrumento) for p in pieza.pistas] == \
+           [("mano_derecha", "piano"), ("mano_izquierda", "piano")]
+    # 96 ticks por negra pasan a 480 sin perder nada.
+    for pista, texto in zip(pieza.pistas, (crear.MINUETO_DERECHA, crear.MINUETO_IZQUIERDA)):
+        assert _sin_velocidad(tuplas(pista)) == _sin_velocidad(crear.leer(texto, 480)), pista.nombre
+    _ida_y_vuelta_por_codigo(pieza)
+
+
+@prueba
+def ejemplo_greensleeves_tipo_0_tocado_a_mano():
+    crear = _crear()
+    pieza, d = desde_midi(mido.MidiFile(RAIZ / "ejemplos/midi/greensleeves.mid"))
+    assert pieza is not None and not de_tipo(d, ERROR), [str(x) for x in d]
+    assert de_tipo(d, ADVERTENCIA) == ["se ignoraron 45 nota(s) de percusión (canal 10): "
+                                       "Compás no tiene batería"]
+    assert "el archivo no indica la tonalidad; por las notas parece la menor" in de_tipo(d, INFO)
+    c = pieza.config
+    assert (c.titulo, c.tempo, c.compas, c.tonalidad) == ("Greensleeves", 84, (3, 4), ("la", "menor"))
+    assert [(p.nombre, p.instrumento) for p in pieza.pistas] == \
+           [("flauta", "flauta"), ("guitarra", "guitarra")]
+    # Al cuantizar, lo tocado "a mano" vuelve a ser exactamente la partitura.
+    assert _sin_velocidad(tuplas(pieza.pistas[0])) == \
+           _sin_velocidad(crear.leer(crear.GREENSLEEVES_MELODIA, 480))
+    assert len(pieza.pistas[1].notas) == 15 * 7
+    _ida_y_vuelta_por_codigo(pieza)
+
+
 # ───────────────────────── Pistas e instrumentos ─────────────────────────
 
 @prueba
