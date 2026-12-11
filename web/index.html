@@ -20,6 +20,7 @@
       <button id="tocar" type="button" class="principal" aria-pressed="false">Tocar</button>
       <span id="reloj" class="reloj" aria-label="Tiempo de reproducción">0:00</span>
     </div>
+    <button id="abrir-ayuda" type="button" aria-haspopup="dialog" title="Ayuda (F1)">Ayuda</button>
   </header>
 
   <main class="espacio">
@@ -64,6 +65,92 @@
     <span id="aviso" class="aviso"></span>
     <button id="deshacer" type="button" hidden>Deshacer</button>
   </footer>
+
+  <dialog id="ayuda" class="ayuda" aria-labelledby="ayuda-titulo">
+    <header class="ayuda-cabeza">
+      <h2 id="ayuda-titulo">Cómo se usa Compás</h2>
+      <form method="dialog"><button type="submit" autofocus>Cerrar</button></form>
+    </header>
+    <div class="ayuda-cuerpo">
+      <p class="ayuda-entrada">Compás escribe música como texto. A la izquierda va el código;
+        a la derecha, el piano roll muestra las mismas notas. Lo que cambias en uno aparece
+        en el otro.</p>
+
+      <h3>Empieza así</h3>
+      <pre class="ayuda-ejemplo"><code class="cps">pista melodia (piano) {
+  do4:negra re4 mi4 fa4 |
+  sol4:blanca sol4 |
+}</code></pre>
+      <p>Escríbelo en el editor y pulsa <kbd>Tocar</kbd> (o la barra espaciadora). En el
+        menú <em>Ejemplo</em> hay piezas completas para mirar y cambiar.</p>
+
+      <h3>El lenguaje</h3>
+      <table class="ayuda-tabla">
+        <tbody>
+        <tr><td><code class="cps">título "Mi canción"
+tempo 100
+compás 3/4
+tonalidad sol mayor</code></td><td>Datos de la pieza, al principio. El tempo va en negras por minuto. Todo es opcional: si falta, se usa tempo 100, compás 4/4 y do mayor.</td></tr>
+        <tr><td><code class="cps">pista melodia (flauta) {
+  …
+}</code></td><td>Una pista es una voz con su instrumento. Todas las pistas suenan al mismo tiempo.</td></tr>
+        <tr><td><code class="cps">do4  fa#3  sib4</code></td><td>Una nota: nombre (<em>do re mi fa sol la si</em>), alteración <code>#</code> o <code>b</code> si la tiene, y octava. <code>do4</code> es el do central.</td></tr>
+        <tr><td><code class="cps">do4:negra  re4:corchea.</code></td><td>Duración: <em>redonda, blanca, negra, corchea, semicorchea</em>. El punto le suma la mitad. Si no la escribes, se usa la de la nota anterior.</td></tr>
+        <tr><td><code class="cps">sol4:blanca~negra</code></td><td>Ligadura: una sola nota que dura las dos figuras.</td></tr>
+        <tr><td><code class="cps">[do3 mi3 sol3]:redonda</code></td><td>Acorde: notas que empiezan y terminan juntas.</td></tr>
+        <tr><td><code class="cps">silencio:blanca</code></td><td>Silencio.</td></tr>
+        <tr><td><code class="cps">|</code></td><td>Barra de compás. Es opcional; si la pones, Compás revisa que el compás esté completo.</td></tr>
+        <tr><td><code class="cps">dinámica p</code></td><td>Intensidad desde ahí en adelante: <em>ppp pp p mp mf f ff fff</em>. Cada pista empieza en <em>mf</em>.</td></tr>
+        <tr><td><code class="cps">do4>  do4^  do4@90</code></td><td>Acento (un poco más fuerte), marcato (más fuerte) o velocidad exacta, de 1 a 127.</td></tr>
+        <tr><td><code class="cps">crescendo f { … }</code></td><td>La intensidad sube poco a poco hasta <em>f</em>. Al revés: <code>diminuendo</code>.</td></tr>
+        <tr><td><code class="cps">patrón coro { … }
+…
+coro</code></td><td>Un patrón guarda un trozo de música con un nombre; escribir el nombre dentro de una pista lo toca ahí.</td></tr>
+        <tr><td><code class="cps">repetir 2 { coro }</code></td><td>Repite lo que está entre llaves.</td></tr>
+        <tr><td><code class="cps">transponer(coro, +12)</code></td><td>Transformaciones de un patrón o de un bloque <code>{ … }</code>: <code>transponer</code> (en semitonos), <code>retrogradar</code>, <code>invertir</code>, <code>aumentar</code>, <code>disminuir</code>.</td></tr>
+        <tr><td><code class="cps">// comentario</code></td><td>Comentarios con <code>//</code> hasta el final de la línea, o entre <code>/*</code> y <code>*/</code>.</td></tr>
+        </tbody>
+      </table>
+      <p class="ayuda-nota">Instrumentos: piano, marimba, organo, guitarra, bajo, violin,
+        viola, violonchelo, contrabajo, coro, trompeta, trombon, saxofon, oboe, clarinete y
+        flauta. Las palabras con tilde se pueden escribir sin ella (<code>compás</code> o
+        <code>compas</code>).</p>
+
+      <h3>El piano roll</h3>
+      <dl class="ayuda-atajos">
+        <dt>Clic en el papel</dt><dd>pone una nota en la pista elegida, con la figura de <em>Nota nueva</em></dd>
+        <dt>Arrastrar una nota</dt><dd>la mueve en el tiempo y de altura</dd>
+        <dt>Arrastrar su borde derecho</dt><dd>la alarga o la acorta</dd>
+        <dt>Doble clic o <kbd>Supr</kbd></dt><dd>la borra</dd>
+        <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>suben o bajan la nota elegida un semitono; con <kbd>Mayús</kbd>, una octava</dd>
+        <dt>Clic en la regla</dt><dd>elige desde dónde se toca</dd>
+        <dt>Clic en el teclado</dt><dd>hace sonar esa nota</dd>
+        <dt><kbd>Ctrl</kbd> + rueda</dt><dd>acerca o aleja; <kbd>Mayús</kbd> + rueda recorre en el tiempo</dd>
+      </dl>
+      <p>Si solo cambias la altura de una nota, cambia solo ese nombre en el código. Cualquier
+        otro cambio reescribe el código completo; para volver atrás, usa <kbd>Deshacer</kbd>
+        en la barra de abajo.</p>
+
+      <h3>Errores y avisos</h3>
+      <ul class="ayuda-avisos">
+        <li class="error"><strong>Error</strong>: algo que Compás no puede tocar así, como un
+          compás que no suma lo que debe. Hay que corregirlo para descargar el MIDI.</li>
+        <li class="advertencia"><strong>Advertencia</strong>: se puede tocar, pero
+          probablemente no es lo que querías, como una nota fuera del registro del instrumento.</li>
+        <li class="info"><strong>Información</strong>: un dato útil, como una nota fuera de
+          la tonalidad.</li>
+      </ul>
+      <p>Aparecen subrayados en el código y en la lista bajo el editor; un clic en un mensaje
+        lleva a su línea. En el piano roll, las notas con error se marcan en rojo.</p>
+
+      <h3>MIDI</h3>
+      <p><kbd>Abrir MIDI</kbd> convierte un archivo .mid en código Compás y busca las partes que
+        se repiten para escribirlas como patrones. <kbd>Descargar MIDI</kbd> guarda lo que
+        está en el editor como .mid. El código que escribes se guarda en este navegador.</p>
+
+      <p class="ayuda-nota">Esta ayuda se abre con el botón <kbd>Ayuda</kbd> o con <kbd>F1</kbd>.</p>
+    </div>
+  </dialog>
 
   <script type="module" src="app.js"></script>
 </body>

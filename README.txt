@@ -95,6 +95,7 @@ reservados y no pueden usarse como nombres de patrón o de pista.
     compas/generador.py        IR -> código Compás (voces, patrones)
     compas/servidor.py         servidor Flask del editor (rutas en docs/formato_json.md)
     web/                       editor: código + piano roll + sonido (Web Audio, sin internet)
+                               con ayuda integrada (botón Ayuda o F1)
     ejemplos/                  programas de ejemplo; en el zip, también ejemplos/salidas/
                                (.mid y .json generados) y los .cps de ejemplos/midi/
     ejemplos/midi/             dos MIDI de obras de dominio público (Minueto en sol y
