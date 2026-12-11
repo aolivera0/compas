@@ -72,12 +72,12 @@ Cada persona es **dueña** de sus archivos: los demás no los editan sin avisar.
       diapositivas de MIDI y pruebas.
 
 ### Persona 3 — Editor web y servidor
-**Archivos:** `compas/servidor.py`, `web/` (todo), `docs/presentacion.*`.
+**Archivos:** `compas/servidor.py`, `pruebas/probar_servidor.py`, `web/` (todo), `docs/presentacion.*`.
 
-- [ ] **Jue 10** — Servidor Flask con las rutas de `docs/formato_json.md` (respuestas de
-      `escala.json` mientras el resto no exista). Página con editor de código (textarea) y
-      piano roll en `<canvas>` que dibuja `escala.json`: teclado lateral, rejilla, compases,
-      colores por pista.
+- [x] **Jue 10 (servidor)** — Servidor Flask con las rutas de `docs/formato_json.md`, ya
+      conectadas a la implementación real (pruebas en `pruebas/probar_servidor.py`).
+- [ ] **Jue 10 (editor)** — Página con editor de código (textarea) y piano roll en
+      `<canvas>` que dibuja `escala.json`: teclado lateral, rejilla, compases, colores por pista.
 - [ ] **Vie 11** — Edición en el piano roll (agregar, mover, alargar, borrar, rejilla de
       semicorchea). Sincronización: código → `/compilar` (espera de 250 ms tras la última
       tecla) y piano roll → `/generar`, con bandera de origen para no hacer bucles.

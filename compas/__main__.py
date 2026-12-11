@@ -86,7 +86,8 @@ def cmd_importar(args):
 
 def cmd_servidor(args):
     from .servidor import app
-    app.run(port=args.puerto, debug=True)
+    print(f"Editor de Compás en http://127.0.0.1:{args.puerto}/  (Ctrl+C para salir)")
+    app.run(host="127.0.0.1", port=args.puerto, debug=args.depurar)
     return 0
 
 
@@ -125,6 +126,9 @@ def main(argv=None):
 
     s = sub.add_parser("servidor", help="abre el editor web con piano roll")
     s.add_argument("--puerto", type=int, default=5000)
+    s.add_argument("--depurar", action="store_true",
+                   help="recarga al cambiar el código y muestra los errores en el navegador "
+                        "(solo para desarrollar)")
     s.set_defaults(func=cmd_servidor)
 
     args = p.parse_args(argv)
