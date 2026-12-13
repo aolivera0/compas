@@ -9,6 +9,12 @@
 //   flechas arriba y abajo    subirla o bajarla un semitono (Mayús: una octava)
 //   clic en la regla          poner el punto desde donde se toca
 //   clic en el teclado        escuchar la nota
+// Navegación:
+//   barra de recorrido (abajo)  la pieza entera en pequeño; el recuadro es lo que se ve:
+//                             arrastrarlo o hacer clic recorre la pieza; el botón de la
+//                             izquierda vuelve al inicio
+//   Inicio / Fin              al principio (Tocar empieza desde ahí) / al final
+//   flechas izquierda y derecha  un compás (Mayús: cuatro); RePág / AvPág: una pantalla
 // Rueda: desplaza (Mayús: en el tiempo); Ctrl + rueda: zoom.
 
 export const COLORES = ["#2B4C9B", "#8C2F39", "#5F6E1F", "#1F7373", "#6A3D7C", "#A86F12"];
@@ -22,6 +28,7 @@ const ALTA = 127;              // sol9
 const BAJA = 12;               // do0: Compás no escribe notas más graves
 const REJILLA = 120;           // semicorchea
 const BORDE = 6;               // px del borde derecho que sirve para alargar
+const RECORRIDO = 30;          // alto de la barra de recorrido, px
 
 const PAPEL = "#E6EAE1";
 const PAPEL_OSCURO = "#DCE1D5";
@@ -129,21 +136,24 @@ export class PianoRoll {
 
   get ancho() { return this.caja.clientWidth; }
   get alto() { return this.caja.clientHeight; }
+  get papel() { return this.alto - RECORRIDO; }      // borde de abajo del papel
   x(t) { return TECLADO + t * this.escala - this.x0; }
   t(x) { return (x - TECLADO + this.x0) / this.escala; }
   y(a) { return REGLA + (ALTA - a) * FILA - this.y0; }
   a(y) { return ALTA - Math.floor((y - REGLA + this.y0) / FILA); }
 
   limitar() {
-    const maxY = Math.max(0, (ALTA - BAJA + 1) * FILA - (this.alto - REGLA));
+    const maxY = Math.max(0, (ALTA - BAJA + 1) * FILA - (this.papel - REGLA));
     this.y0 = Math.min(Math.max(0, this.y0), maxY);
-    this.x0 = Math.max(0, this.x0);
+    // Se puede ir hasta dos compases después del final (para seguir escribiendo).
+    const maxX = Math.max(0, (this.fin + 2 * this.ticksCompas) * this.escala - (this.ancho - TECLADO));
+    this.x0 = Math.min(Math.max(0, this.x0), maxX);
   }
 
   centrar() {
     const notas = this.notas();
     const media = notas.length ? notas.reduce((s, n) => s + n.altura, 0) / notas.length : 60;
-    this.y0 = (ALTA - media) * FILA - (this.alto - REGLA) / 2;
+    this.y0 = (ALTA - media) * FILA - (this.papel - REGLA) / 2;
     this.x0 = 0;
     this.limitar();
   }
@@ -151,13 +161,38 @@ export class PianoRoll {
   mostrar(nota) {
     const x = this.x(nota.inicio), y = this.y(nota.altura);
     if (x < TECLADO || x > this.ancho - 40) this.x0 = Math.max(0, nota.inicio * this.escala - 80);
-    if (y < REGLA || y > this.alto - FILA) this.y0 = (ALTA - nota.altura) * FILA - (this.alto - REGLA) / 2;
+    if (y < REGLA || y > this.papel - FILA) this.y0 = (ALTA - nota.altura) * FILA - (this.papel - REGLA) / 2;
     this.limitar();
   }
 
   seguir(tick) {
     const x = this.x(tick);
     if (x > this.ancho - 60 || x < TECLADO) this.x0 = Math.max(0, tick * this.escala - 80);
+  }
+
+  /** Muestra el tick `tick` cerca del borde izquierdo. */
+  irA(tick) {
+    this.x0 = tick * this.escala - 80;
+    this.limitar();
+    this.dibujar();
+  }
+
+  irAlInicio() {
+    this.cursor = 0;
+    this.eventos.alCursor?.(0);
+    this.irA(0);
+  }
+
+  irAlFinal() {
+    this.x0 = this.fin * this.escala - (this.ancho - TECLADO) + 80;
+    this.limitar();
+    this.dibujar();
+  }
+
+  desplazar(px) {
+    this.x0 += px;
+    this.limitar();
+    this.dibujar();
   }
 
   zoom(factor, xAncla = TECLADO + (this.ancho - TECLADO) / 2) {
@@ -186,8 +221,8 @@ export class PianoRoll {
   }
 
   pintar() {
-    const g = this.g, W = this.ancho, H = this.alto;
-    if (!W || !H) return;
+    const g = this.g, W = this.ancho, H = this.papel;
+    if (!W || H <= REGLA) return;
     g.clearRect(0, 0, W, H);
     g.fillStyle = PAPEL;
     g.fillRect(0, 0, W, H);
@@ -234,6 +269,7 @@ export class PianoRoll {
 
     this.pintarTeclado(aMin, aMax);
     this.pintarRegla(compas);
+    this.pintarRecorrido();
 
     // Cabeza de reproducción.
     if (this.cabeza !== null) {
@@ -259,7 +295,7 @@ export class PianoRoll {
     const g = this.g;
     const x = this.x(n.inicio), y = this.y(n.altura) + 1;
     const w = Math.max(3, n.duracion * this.escala - 1), h = FILA - 2;
-    if (x + w < TECLADO || x > this.ancho || y + h < REGLA || y > this.alto) return;
+    if (x + w < TECLADO || x > this.ancho || y + h < REGLA || y > this.papel) return;
     const r = Math.min(4, h / 2, w / 2);
 
     g.globalAlpha = elegida ? 0.45 + 0.55 * ((n.velocidad ?? 80) / 127) : 0.3;
@@ -299,7 +335,7 @@ export class PianoRoll {
   pintarTeclado(aMin, aMax) {
     const g = this.g;
     g.fillStyle = PAPEL_CLARO;
-    g.fillRect(0, REGLA, TECLADO, this.alto);
+    g.fillRect(0, REGLA, TECLADO, this.papel - REGLA);
     g.font = "10px ui-monospace, monospace";
     g.textBaseline = "middle";
     for (let a = aMin; a <= aMax; a++) {
@@ -313,7 +349,7 @@ export class PianoRoll {
       if (a % 12 === 0) { g.fillStyle = TINTA; g.fillText(nombreAltura(a), TECLADO - 30, y + FILA / 2); }
     }
     g.fillStyle = PAUTA;
-    g.fillRect(TECLADO - 1, REGLA, 1, this.alto);
+    g.fillRect(TECLADO - 1, REGLA, 1, this.papel - REGLA);
     g.textBaseline = "alphabetic";
   }
 
@@ -343,6 +379,66 @@ export class PianoRoll {
     g.fillRect(0, 0, TECLADO - 1, REGLA - 1);
   }
 
+  /** Barra de recorrido: escala y posición de toda la pieza a lo ancho. */
+  geometriaRecorrido() {
+    const izq = TECLADO + 6, ancho = Math.max(1, this.ancho - izq - 8);
+    const total = Math.max(this.fin + this.ticksCompas, this.t(this.ancho), this.ticksCompas);
+    return { izq, ancho, total, esc: ancho / total, arriba: this.papel };
+  }
+
+  pintarRecorrido() {
+    const g = this.g, W = this.ancho;
+    const { izq, esc, arriba } = this.geometriaRecorrido();
+    g.fillStyle = PAPEL_CLARO;
+    g.fillRect(0, arriba, W, RECORRIDO);
+    g.fillStyle = PAUTA;
+    g.fillRect(0, arriba, W, 1);
+    g.fillRect(TECLADO - 1, arriba, 1, RECORRIDO);
+
+    // Botón "al inicio": una barra y un triángulo hacia la izquierda.
+    const cx = TECLADO / 2, cy = arriba + RECORRIDO / 2;
+    g.fillStyle = TINTA;
+    g.fillRect(cx - 8, cy - 6, 2, 12);
+    g.beginPath(); g.moveTo(cx - 5, cy); g.lineTo(cx + 6, cy - 6); g.lineTo(cx + 6, cy + 6); g.closePath(); g.fill();
+
+    // La pieza entera en pequeño.
+    const notas = this.notas();
+    if (notas.length) {
+      const alturas = notas.map((n) => n.altura);
+      const baja = Math.min(...alturas), alta = Math.max(...alturas);
+      const fila = (RECORRIDO - 10) / Math.max(1, alta - baja + 1);
+      this.pieza.pistas.forEach((pista, i) => {
+        g.fillStyle = COLORES[i % COLORES.length];
+        g.globalAlpha = i === this.pistaElegida ? 0.9 : 0.45;
+        for (const n of pista.notas) {
+          g.fillRect(izq + n.inicio * esc, arriba + 5 + (alta - n.altura) * fila,
+                     Math.max(1, n.duracion * esc - 0.5), Math.max(1.5, fila));
+        }
+      });
+      g.globalAlpha = 1;
+    }
+
+    // Lo que se ve ahora.
+    const a = izq + Math.max(0, this.t(TECLADO)) * esc, b = izq + this.t(W) * esc;
+    g.fillStyle = "rgba(43, 76, 155, 0.10)";
+    g.fillRect(a, arriba + 2, Math.max(4, b - a), RECORRIDO - 4);
+    g.strokeStyle = TINTA; g.lineWidth = 1.5;
+    g.strokeRect(a + 0.75, arriba + 2.75, Math.max(4, b - a) - 1.5, RECORRIDO - 5.5);
+    g.lineWidth = 1;
+
+    // Desde dónde se toca y lo que está sonando.
+    g.fillStyle = SUENA;
+    const xc = izq + this.cursor * esc;
+    g.beginPath(); g.moveTo(xc - 4, arriba + 1); g.lineTo(xc + 4, arriba + 1); g.lineTo(xc, arriba + 7); g.closePath(); g.fill();
+    if (this.cabeza !== null) g.fillRect(izq + this.cabeza * esc - 1, arriba + 1, 2, RECORRIDO - 2);
+  }
+
+  /** Tick bajo la x de la barra de recorrido. */
+  tickRecorrido(x) {
+    const { izq, esc } = this.geometriaRecorrido();
+    return Math.max(0, (x - izq) / esc);
+  }
+
   // ───────── Ratón y teclado ─────────
 
   punto(e) {
@@ -368,6 +464,18 @@ export class PianoRoll {
     if (e.button !== 0) return;
     this.caja.focus({ preventScroll: true });
     const { x, y } = this.punto(e);
+    if (y >= this.papel) {
+      if (x < TECLADO) { this.irAlInicio(); return; }
+      // Arrastrar el recuadro, o centrarlo donde se hizo clic y seguir arrastrando.
+      const t = this.tickRecorrido(x), visible = this.t(this.ancho) - this.t(TECLADO);
+      const inicio = Math.max(0, this.t(TECLADO));
+      const dentro = t >= inicio && t <= inicio + visible;
+      const desfase = dentro ? t - inicio : visible / 2;
+      if (!dentro) { this.x0 = (t - desfase) * this.escala; this.limitar(); this.dibujar(); }
+      this.lienzo.setPointerCapture(e.pointerId);
+      this.arrastre = { modo: "recorrido", desfase };
+      return;
+    }
     if (y < REGLA) {
       if (x >= TECLADO) {
         this.cursor = Math.max(0, redondear(this.t(x)));
@@ -411,9 +519,17 @@ export class PianoRoll {
     const { x, y } = this.punto(e);
     const d = this.arrastre;
     if (!d) {
+      if (y >= this.papel) { this.lienzo.style.cursor = x < TECLADO ? "pointer" : "grab"; return; }
       const n = y > REGLA && x > TECLADO ? this.buscar(x, y) : null;
       const borde = n && x > this.x(n.inicio + n.duracion) - BORDE && n.duracion * this.escala > 10;
       this.lienzo.style.cursor = y < REGLA ? "pointer" : borde ? "ew-resize" : n ? "grab" : x < TECLADO ? "pointer" : "crosshair";
+      return;
+    }
+    if (d.modo === "recorrido") {
+      this.x0 = (this.tickRecorrido(x) - d.desfase) * this.escala;
+      this.limitar();
+      this.lienzo.style.cursor = "grabbing";
+      this.dibujar();
       return;
     }
     const n = d.nota;
@@ -436,6 +552,7 @@ export class PianoRoll {
     this.arrastre = null;
     if (!d) return;
     if (this.lienzo.hasPointerCapture?.(e.pointerId)) this.lienzo.releasePointerCapture(e.pointerId);
+    if (d.modo === "recorrido") return;
     const n = d.nota;
     if (d.modo === "nueva") {
       this.eventos.alEditar?.({ tipo: "nueva", nota: n });
@@ -449,7 +566,7 @@ export class PianoRoll {
 
   dobleClic(e) {
     const { x, y } = this.punto(e);
-    const n = y > REGLA && x > TECLADO ? this.buscar(x, y) : null;
+    const n = y > REGLA && y < this.papel && x > TECLADO ? this.buscar(x, y) : null;
     if (n) this.borrar(n);
   }
 
@@ -468,7 +585,9 @@ export class PianoRoll {
       this.zoom(e.deltaY < 0 ? 1.15 : 1 / 1.15, this.punto(e).x);
       return;
     }
-    const horizontal = e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY);
+    // Sobre la barra de recorrido, la rueda siempre recorre en el tiempo.
+    const horizontal = e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) ||
+      this.punto(e).y >= this.papel;
     const delta = horizontal ? (e.deltaX || e.deltaY) : e.deltaY;
     if (horizontal) this.x0 += delta; else this.y0 += delta;
     this.limitar();
@@ -478,6 +597,16 @@ export class PianoRoll {
   teclas(e) {
     const n = this.seleccion;
     if (e.key === "Escape") { this.seleccion = null; this.dibujar(); return; }
+    const pantalla = this.ancho - TECLADO - 40;
+    const navegar = {
+      Home: () => this.irAlInicio(),
+      End: () => this.irAlFinal(),
+      ArrowLeft: () => this.desplazar(-this.ticksCompas * this.escala * (e.shiftKey ? 4 : 1)),
+      ArrowRight: () => this.desplazar(this.ticksCompas * this.escala * (e.shiftKey ? 4 : 1)),
+      PageUp: () => this.desplazar(-pantalla),
+      PageDown: () => this.desplazar(pantalla),
+    }[e.key];
+    if (navegar) { e.preventDefault(); navegar(); return; }
     if (!n) return;
     if (e.key === "Delete" || e.key === "Backspace") {
       e.preventDefault();

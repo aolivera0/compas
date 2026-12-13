@@ -312,6 +312,7 @@ function parar() {
   $("tocar").setAttribute("aria-pressed", "false");
   $("reloj").textContent = reloj(rollo.cursor);
   rollo.ponerSonando(new Set(), null);
+  rollo.irA(rollo.cursor);               // la vista vuelve a donde empezó a tocar
   marcar();
 }
 
@@ -337,6 +338,11 @@ document.addEventListener("keydown", (e) => {
   if ($("ayuda").open) return;
   const enCampo = e.target.closest?.("textarea, input, select, button");
   if (e.key === " " && !enCampo) { e.preventDefault(); estado.tocando ? parar() : tocar(); }
+  // Inicio y Fin también fuera del piano roll (dentro, los maneja él).
+  if (!enCampo && !e.target.closest?.("#lienzo-caja")) {
+    if (e.key === "Home") { e.preventDefault(); rollo.irAlInicio(); }
+    if (e.key === "End") { e.preventDefault(); rollo.irAlFinal(); }
+  }
 });
 
 // ───────────────────────── Ayuda ─────────────────────────
