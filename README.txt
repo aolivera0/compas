@@ -37,6 +37,11 @@ Pruebas:
 
     ./pruebas/correr_todas.sh
 
+Editor en línea (Render, plan gratis): en render.com, New > Blueprint, elegir este
+repositorio y aceptar; render.yaml ya tiene la configuración (gunicorn) y cada push a
+main vuelve a publicar. El plan gratis se apaga tras unos 15 minutos sin visitas: la
+primera visita después tarda cerca de un minuto en responder.
+
 Zip de la entrega (con los usuarios UNAL de los integrantes):
 
     ./empaquetar.sh usuario1 usuario2 usuario3     # -> Compas_usuario1_usuario2_usuario3.zip
@@ -101,6 +106,7 @@ reservados y no pueden usarse como nombres de patrón o de pista.
     ejemplos/midi/             dos MIDI de obras de dominio público (Minueto en sol y
                                Greensleeves), escritos con mido por crear.py, para importar
     empaquetar.sh              arma el zip de la entrega
+    render.yaml                despliegue del editor en Render (ver USO)
     pruebas/                   pruebas automáticas y casos con errores
     docs/formato_json.md       formato de intercambio entre el editor y Python
     docs/presentacion.pdf      diapositivas de la sustentación; se rehacen con
