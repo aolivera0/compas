@@ -8,6 +8,9 @@
 //   doble clic / Suprimir     borrarla
 //   flechas arriba y abajo    subirla o bajarla un semitono (Mayús: una octava)
 //   clic en la regla          poner el punto desde donde se toca
+// Desde el código: el cursor sobre una nota la elige; sobre un uso de patrón, una
+// transformación, un `repetir` o un crescendo, elige la primera nota que produce y
+// resalta las demás (elegirNota con `grupo`).
 //   clic en el teclado        escuchar la nota
 // Rueda: desplaza (Mayús: en el tiempo); Ctrl + rueda: zoom.
 
@@ -47,6 +50,7 @@ export class PianoRoll {
     this.pieza = { config: { compas: [4, 4], ppq: 480 }, pistas: [] };
     this.pistaElegida = 0;
     this.seleccion = null;         // la nota elegida (objeto de la pieza)
+    this.grupo = new Set();        // notas resaltadas junto con ella (desde el código)
     this.figura = 480;
     this.escala = 0.1;             // px por tick (negra = 48 px)
     this.x0 = 0;                   // desplazamiento horizontal, px
@@ -79,6 +83,7 @@ export class PianoRoll {
     const i = pieza.pistas.findIndex((p) => p.nombre === elegida);
     this.pistaElegida = i >= 0 ? i : Math.min(this.pistaElegida, Math.max(0, pieza.pistas.length - 1));
     this.seleccion = null;
+    this.grupo = new Set();
     if (antes) {
       const pista = pieza.pistas.find((p) => p.nombre === antes.pista.nombre);
       this.seleccion = pista?.notas.find((n) => n.inicio === antes.nota.inicio &&
@@ -97,8 +102,9 @@ export class PianoRoll {
 
   elegirPista(i) { this.pistaElegida = i; this.dibujar(); }
 
-  elegirNota(nota, desplazar = true) {
+  elegirNota(nota, desplazar = true, grupo = null) {
     this.seleccion = nota;
+    this.grupo = new Set(grupo || []);
     if (nota) {
       const p = this.pieza.pistas.findIndex((pista) => pista.notas.includes(nota));
       if (p >= 0 && p !== this.pistaElegida) { this.pistaElegida = p; this.eventos.alElegirPista?.(p); }
@@ -288,6 +294,10 @@ export class PianoRoll {
       g.beginPath(); g.roundRect(x + 0.5, y + 0.5, w - 1, h - 1, r); g.stroke();
       g.setLineDash([]);
     }
+    if (this.grupo.has(n) && n !== this.seleccion) {
+      g.strokeStyle = TINTA; g.lineWidth = 1.5;
+      g.beginPath(); g.roundRect(x - 1, y - 1, w + 2, h + 2, r + 1); g.stroke();
+    }
     if (n === this.seleccion) {
       g.strokeStyle = TINTA; g.lineWidth = 2;
       g.beginPath(); g.roundRect(x - 1.5, y - 1.5, w + 3, h + 3, r + 1); g.stroke();
@@ -383,6 +393,7 @@ export class PianoRoll {
     }
     if (a < BAJA || a > ALTA) return;
     const nota = this.buscar(x, y);
+    this.grupo = new Set();
     this.lienzo.setPointerCapture(e.pointerId);
     if (nota) {
       this.elegirNota(nota, false);
@@ -477,7 +488,7 @@ export class PianoRoll {
 
   teclas(e) {
     const n = this.seleccion;
-    if (e.key === "Escape") { this.seleccion = null; this.dibujar(); return; }
+    if (e.key === "Escape") { this.seleccion = null; this.grupo = new Set(); this.dibujar(); return; }
     if (!n) return;
     if (e.key === "Delete" || e.key === "Backspace") {
       e.preventDefault();

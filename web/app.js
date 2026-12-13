@@ -34,6 +34,7 @@ const estado = {
   deshacer: [],         // textos anteriores a cada regeneración
   tocando: false,
   sonandoClave: "",
+  uso: null,            // uso de patrón o transformación elegido desde el código
 };
 
 function piezaVacia() {
@@ -42,6 +43,24 @@ function piezaVacia() {
 
 // ───────────────────────── Componentes ─────────────────────────
 
+// Rangos de `origen.usos`: [línea, columna, línea final, columna final], el final sin
+// incluir (el cursor justo después del texto también cuenta).
+const antesOIgual = (l1, c1, l2, c2) => l1 < l2 || (l1 === l2 && c1 <= c2);
+const mismoRango = (u, v) => u[0] === v[0] && u[1] === v[1] && u[2] === v[2] && u[3] === v[3];
+
+/** El uso más interno que contiene la posición (línea, columna), o null. */
+function usoBajo(notas, linea, columna) {
+  let mejor = null;
+  for (const n of notas) {
+    for (const u of n.origen?.usos || []) {
+      if (!antesOIgual(u[0], u[1], linea, columna) || !antesOIgual(linea, columna, u[2], u[3])) continue;
+      // El más interno empieza después (o igual) y termina antes.
+      if (!mejor || antesOIgual(mejor[0], mejor[1], u[0], u[1]) && antesOIgual(u[2], u[3], mejor[2], mejor[3])) mejor = u;
+    }
+  }
+  return mejor;
+}
+
 const sonido = new Sonido();
 
 const editor = new Editor({
@@ -49,10 +68,21 @@ const editor = new Editor({
   alCambiar: () => compilarLuego(),
   alMoverCursor: (linea, columna) => {
     // El cursor sobre una nota del código la elige en el rollo.
-    const nota = estado.pieza.pistas.flatMap((p) => p.notas).find((n) => n.origen &&
+    const notas = estado.pieza.pistas.flatMap((p) => p.notas);
+    const nota = notas.find((n) => n.origen &&
       n.origen.linea === linea && columna >= n.origen.columna &&
       columna <= n.origen.columna + n.origen.longitud);
-    if (nota) { rollo.elegirNota(nota); marcar(); }
+    if (nota) { estado.uso = null; rollo.elegirNota(nota); marcar(); return; }
+    // Sobre un uso de patrón, una transformación, un repetir o un crescendo: lleva a
+    // la primera nota que produce y resalta todas.
+    const uso = usoBajo(notas, linea, columna);
+    if (!uso) return;
+    const grupo = notas.filter((n) => n.origen?.usos?.some((u) => mismoRango(u, uso)));
+    const primera = grupo.reduce((a, n) =>
+      n.inicio < a.inicio || (n.inicio === a.inicio && n.altura < a.altura) ? n : a);
+    estado.uso = uso;
+    rollo.elegirNota(primera, true, grupo);
+    marcar();
   },
 });
 
@@ -166,6 +196,8 @@ function marcar() {
     }
   }
   if (rollo.seleccion?.origen) marcas.push({ ...rollo.seleccion.origen, clase: "m-elegida" });
+  const u = rollo.grupo.size ? estado.uso : null;
+  if (u) marcas.push({ linea: u[0], columna: u[1], lineaFin: u[2], columnaFin: u[3], clase: "m-elegida" });
   const compases = new Set(estado.diagnosticos.filter((d) => d.tipo === "error" && d.compas)
     .map((d) => d.compas));
   editor.marcar(marcas);

@@ -79,6 +79,7 @@ class ConstructorIR(CompasVisitor):
         self.figura = duracion_figura(FIGURA_POR_DEFECTO)
         self.dinamica = DINAMICAS[DINAMICA_POR_DEFECTO]
         self.pila = []
+        self.usos = []                 # rangos de usos y transformaciones que se están expandiendo
 
     def _diag(self, tipo, mensaje, nodo=None):
         linea = columna = None
@@ -181,6 +182,7 @@ class ConstructorIR(CompasVisitor):
         self.figura = duracion_figura(FIGURA_POR_DEFECTO)
         self.dinamica = DINAMICAS[DINAMICA_POR_DEFECTO]
         self.pila = []
+        self.usos = []                 # rangos de usos y transformaciones que se están expandiendo
         frag = self._expandir_en_nuevo(ctx.bloque().elemento())
 
         notas = [Nota(n.inicio, n.duracion, n.altura, n.velocidad, n.origen) for n in frag.notas]
@@ -237,7 +239,26 @@ class ConstructorIR(CompasVisitor):
 
     def _origen(self, terminal):
         tok = terminal.getSymbol()
-        return Origen(tok.line, tok.column + 1, len(tok.text), self.pila[-1] if self.pila else None)
+        return Origen(tok.line, tok.column + 1, len(tok.text), self.pila[-1] if self.pila else None,
+                      usos=tuple(self.usos))
+
+    @staticmethod
+    def _rango(nodo):
+        """(línea, columna, línea final, columna final) del texto de un nodo; columnas
+        desde 1 y el final sin incluir."""
+        if hasattr(nodo, "getSymbol"):
+            tok = nodo.getSymbol()
+            return (tok.line, tok.column + 1, tok.line, tok.column + 1 + len(tok.text))
+        ini, fin = nodo.start, nodo.stop or nodo.start
+        return (ini.line, ini.column + 1, fin.line, fin.column + 1 + len(fin.text or " "))
+
+    def _usando(self, nodo, hacer):
+        """Hace `hacer()` con el texto de `nodo` en la pila de usos."""
+        self.usos.append(self._rango(nodo))
+        try:
+            return hacer()
+        finally:
+            self.usos.pop()
 
     def _altura(self, terminal):
         texto = terminal.getText()
@@ -309,10 +330,12 @@ class ConstructorIR(CompasVisitor):
         # La duración heredada sigue el texto: cada vuelta empieza con la figura
         # que había antes del bloque.
         figura_inicial = self.figura
-        for _ in range(veces):
-            self.figura = figura_inicial
-            for e in ctx.bloque().elemento():
-                self.visit(e)
+        def vueltas():
+            for _ in range(veces):
+                self.figura = figura_inicial
+                for e in ctx.bloque().elemento():
+                    self.visit(e)
+        self._usando(ctx, vueltas)
 
     def visitDinamica(self, ctx):
         self.dinamica = DINAMICAS[ctx.nivel().getText()]
@@ -330,7 +353,7 @@ class ConstructorIR(CompasVisitor):
             self._diag(ADVERTENCIA, f"un diminuendo hacia {nivel} sube la intensidad; "
                                     "¿quisiste crescendo?", ctx.start)
 
-        frag = self._expandir_en_nuevo(ctx.bloque().elemento())
+        frag = self._usando(ctx, lambda: self._expandir_en_nuevo(ctx.bloque().elemento()))
         total = frag.duracion
         for n in frag.notas:
             if not n.fija:
@@ -340,17 +363,18 @@ class ConstructorIR(CompasVisitor):
         self.dinamica = v1
 
     def visitUsoPatron(self, ctx):
-        self._expandir_patron(ctx.ID().getText(), ctx.ID())
+        self._usando(ctx.ID(), lambda: self._expandir_patron(ctx.ID().getText(), ctx.ID()))
 
     # ───────────────────────── Transformaciones ─────────────────────────
 
     def visitElemTransformacion(self, ctx):
-        self.destino.agregar(self.visit(ctx.transformacion()))
+        t = ctx.transformacion()
+        self.destino.agregar(self._usando(t, lambda: self.visit(t)))
 
     def visitMusicaPatron(self, ctx):
         anterior, self.destino = self.destino, Fragmento()
         try:
-            self._expandir_patron(ctx.ID().getText(), ctx.ID())
+            self._usando(ctx.ID(), lambda: self._expandir_patron(ctx.ID().getText(), ctx.ID()))
             return self.destino
         finally:
             self.destino = anterior
@@ -359,7 +383,8 @@ class ConstructorIR(CompasVisitor):
         return self._expandir_en_nuevo(ctx.bloque().elemento())
 
     def visitMusicaTransformada(self, ctx):
-        return self.visit(ctx.transformacion())
+        t = ctx.transformacion()
+        return self._usando(t, lambda: self.visit(t))
 
     @staticmethod
     def _marcar_transformadas(f):

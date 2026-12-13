@@ -77,6 +77,21 @@ def origen_de_las_notas():
     assert (re.origen.linea, re.origen.columna, re.origen.patron) == (1, 12, "x")
 
 
+@prueba
+def usos_que_producen_cada_nota():
+    # Línea 3: "  transponer(x, 2) x"; línea 4: "  repetir 2 { do4 }".
+    pieza = construir("patrón x { re4 }\npista a {\n  transponer(x, 2) x\n  repetir 2 { do4 }\n}")
+    mi, re, do1, do2 = pieza.pistas[0].notas
+    transponer, x_dentro, x_fuera = (3, 3, 3, 19), (3, 14, 3, 15), (3, 20, 3, 21)
+    assert mi.origen.usos == (transponer, x_dentro), mi.origen.usos
+    assert re.origen.usos == (x_fuera,), re.origen.usos
+    repetir = (4, 3, 4, 20)
+    assert do1.origen.usos == do2.origen.usos == (repetir,), do1.origen.usos
+    j = mi.origen.a_json()
+    assert j["usos"] == [list(transponer), list(x_dentro)] and j["transformada"]
+    assert "usos" not in construir("pista a { do4 }").pistas[0].notas[0].origen.a_json()
+
+
 # ───────────────────────── Duraciones ─────────────────────────
 
 @prueba

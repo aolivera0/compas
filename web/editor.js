@@ -137,7 +137,9 @@ export class Editor {
       .filter((m) => m.linea && m.columna)
       .map((m) => {
         const inicio = this.indice(m.linea, m.columna);
-        return { inicio, fin: inicio + Math.max(1, m.longitud || 1), clase: m.clase };
+        const fin = m.lineaFin ? this.indice(m.lineaFin, m.columnaFin)
+                               : inicio + Math.max(1, m.longitud || 1);
+        return { inicio, fin, clase: m.clase };
       });
     this.pintarMarcas();
   }

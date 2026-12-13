@@ -44,6 +44,13 @@ las pruebas.
 - `origen.transformada` vale `true` (y si no, no aparece) cuando la nota salió de `transponer`
   o `invertir`: su altura no es la que está escrita en esa posición del código, así que el
   editor no debe reescribir ese texto a partir de la nota.
+- `origen.usos` (si no hay, no aparece) dice qué hizo sonar la nota donde suena: los usos
+  de patrón, transformaciones, `repetir` y crescendos/diminuendos en los que está, de
+  afuera hacia adentro. Cada uno es `[línea, columna, línea final, columna final]` del
+  texto, con columnas desde 1 y el final sin incluir. Por ejemplo, en
+  `transponer(inicio, 2)` las notas de `inicio` traen dos: el `transponer(...)` entero y
+  el nombre `inicio`. El editor lo usa para que el cursor sobre ese texto lleve a esas
+  notas en el piano roll.
 - `duracion` de la pista incluye los silencios finales. Si falta, se toma el fin
   de la última nota.
 
