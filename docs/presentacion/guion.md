@@ -22,7 +22,7 @@ por cada 30 segundos.
 
 ## Integrante 1: el problema y el objetivo (1:30)
 
-**1. Portada (0:10).** Buenos días. Somos [nombres] y les presentamos Compás, un
+**1. Portada (0:10).** Buenos días. Somos Angel, Santiago y Juan Felipe y les presentamos Compás, un
 lenguaje para escribir música como si fuera un programa.
 
 **2. Motivación (0:35).** Hoy la música en el computador se guarda en archivos MIDI,

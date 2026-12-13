@@ -3,7 +3,7 @@ Lenguaje de dominio específico y editor bidireccional para componer,
 analizar y transformar música como código.
 
 Lenguajes de Programación 2026-2 - Universidad Nacional de Colombia
-Integrantes: (completar)
+Integrantes: Angel H. Olivera Pinzón, Santiago Suaza Montalvo, Juan Felipe Pastrana Ramirez
 
 
 1. REQUISITOS
