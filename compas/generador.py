@@ -16,7 +16,8 @@ Pasos para cada pista de la IR:
    Donde las velocidades suben o bajan poco a poco a lo largo de varios tramos, un
    `crescendo X { ... }` o `diminuendo X { ... }` las describe mejor (`_gradual`).
 7. Opcional: tramos repetidos -> patrones (`patrón`), y repeticiones seguidas ->
-   `repetir`.
+   `repetir`. Los compases de silencio seguidos van juntos en
+   `repetir n { silencio:redonda | }` (no son patrones: no tienen notas).
 
 El código generado vuelve a dar las mismas notas (mismos tiempos y alturas; en
 modo exacto también las mismas velocidades): lo comprueba pruebas/probar_generador.py.
@@ -592,7 +593,23 @@ def _escribir_tramos(tramos_, figura, sangria):
     return lineas, figura
 
 
-def _escribir_voz(voz, patrones):
+def _silencios_seguidos(voz, i):
+    """Cuántos tramos iguales de solo silencio (compases enteros, en la práctica)
+    empiezan en i, sin entrar en un patrón, un `repetir` o un crescendo."""
+    tramo = voz.tramos[i]
+    if tramo.notas or not tramo.barra:
+        return 0
+    n = 1
+    while i + n < len(voz.tramos):
+        siguiente = voz.tramos[i + n]
+        if siguiente.clave != tramo.clave or siguiente.dinamica != tramo.dinamica or \
+                i + n in voz.usos or i + n in voz.graduales:
+            break
+        n += 1
+    return n
+
+
+def _escribir_voz(voz, patrones, agrupar_silencios=False):
     lineas = [f"pista {voz.nombre} ({voz.instrumento}) {{"]
     figura, dinamica = NEGRA, DINAMICA_POR_DEFECTO
     i = 0
@@ -623,6 +640,14 @@ def _escribir_voz(voz, patrones):
                 nombre = patrones[clave]
                 lineas.append(f"  repetir {veces} {{ {nombre} }}" if veces > 1 else f"  {nombre}")
             i += largo * veces
+            continue
+        veces = _silencios_seguidos(voz, i) if agrupar_silencios else 0
+        if veces >= 2:
+            # Con la figura escrita, aunque sea la heredada: `repetir 8 { silencio | }`
+            # no dice cuánto dura cada vuelta.
+            cuerpo, figura = _escribir_tramos([tramo], None, "")
+            lineas.append(f"  repetir {veces} {{ {cuerpo[0]} }}")
+            i += veces
             continue
         nuevas, figura = _escribir_tramos([tramo], figura, "  ")
         lineas += nuevas
@@ -712,5 +737,5 @@ def generar(pieza, detectar_patrones=False, intensidad="legible"):
         cuerpo, _ = _escribir_tramos(tramos_, NEGRA, "  ")
         lineas += ["", f"patrón {patrones[clave]} {{"] + cuerpo + ["}"]
     for voz in voces:
-        lineas += [""] + _escribir_voz(voz, patrones)
+        lineas += [""] + _escribir_voz(voz, patrones, agrupar_silencios=detectar_patrones)
     return "\n".join(lineas) + "\n"

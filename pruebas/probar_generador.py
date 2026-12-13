@@ -237,6 +237,26 @@ def compases_seguidos_iguales_se_repiten():
 
 
 @prueba
+def compases_de_silencio_seguidos_van_en_un_repetir():
+    # 4/4: cinco compases enteros de silencio entre dos notas.
+    pieza = una_pista([Nota(0, 1920, 60), Nota(6 * 1920, 1920, 62)])
+    codigo, nueva, _ = ida_y_vuelta(pieza, detectar_patrones=True)
+    assert notas(nueva) == notas(pieza), codigo
+    assert cuerpo(codigo, "a") == ["do4:redonda |", "repetir 5 { silencio:redonda | }",
+                                   "re4 |"], codigo
+    # 3/4: el compás entero es una blanca con puntillo; un solo compás no se agrupa.
+    pieza = una_pista([Nota(0, 1440, 60), Nota(1440 * 4, 480, 62),
+                       Nota(1440 * 6, 1440, 64)], compas=(3, 4))
+    codigo, nueva, _ = ida_y_vuelta(pieza, detectar_patrones=True)
+    assert notas(nueva) == notas(pieza), codigo
+    assert cuerpo(codigo, "a")[1:4] == ["repetir 3 { silencio:blanca. | }",
+                                        "re4:negra silencio:blanca |", "silencio:blanca. |"], codigo
+    # Sin patrones, cada compás sigue en su línea.
+    codigo = generar(una_pista([Nota(0, 1920, 60), Nota(6 * 1920, 1920, 62)]))
+    assert cuerpo(codigo, "a").count("silencio |") == 5, codigo
+
+
+@prueba
 def frases_repetidas_se_vuelven_patrones():
     codigo, nueva, _ = ida_y_vuelta(pieza_de(
         "patrón frase { do4 re4 mi4 fa4 | sol4:blanca sol4 | }\n"
