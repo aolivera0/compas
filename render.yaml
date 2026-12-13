@@ -1,0 +1,16 @@
+# Despliegue del editor web en Render (https://render.com), plan gratis.
+# En Render: New > Blueprint, elegir este repositorio y aceptar. Cada push a main
+# vuelve a publicar. gunicorn se instala solo aquí: para correrlo en local basta
+# con requirements.txt y `python -m compas servidor`.
+services:
+  - type: web
+    name: compas
+    runtime: python
+    plan: free
+    branch: main
+    buildCommand: pip install -r requirements.txt gunicorn
+    startCommand: gunicorn compas.servidor:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.5"
