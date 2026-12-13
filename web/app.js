@@ -141,6 +141,9 @@ function aplicar(pieza, diagnosticos) {
     estado.pieza = pieza;
     rollo.poner(pieza);
     listarPistas();
+    // El cambio (notas o tempo) se oye sin volver a tocar, y el reloj usa el tempo nuevo.
+    if (estado.tocando) sonido.cambiar(pieza);
+    else $("reloj").textContent = reloj(rollo.cursor);
   }
   estado.diagnosticos = diagnosticos;
   mostrarMensajes();

@@ -85,6 +85,7 @@ export class Sonido {
     osc.start(inicio);
     osc.stop(Math.max(final, inicio + 0.05));
     for (const n of nodos) {
+      n.comienzo = inicio;            // para saber, al cambiar la pieza, qué no ha sonado
       this.activas.add(n);
       n.onended = () => { this.activas.delete(n); n.disconnect(); };
     }
@@ -102,15 +103,39 @@ export class Sonido {
   tocar(pieza, desde = 0) {
     this.iniciar();
     this.detener();
+    this.programarDesde(pieza, desde, this.ctx.currentTime + 0.08, false);
+  }
+
+  /**
+   * Cambia la pieza mientras suena (se editó el código o el rollo): lo que ya empezó
+   * termina como estaba y lo que falta se vuelve a programar con las notas y el tempo
+   * nuevos, desde el mismo punto de la pieza. Así un cambio se oye sin volver a tocar.
+   */
+  cambiar(pieza) {
+    const r = this.reproduccion;
+    if (!r) return;
+    const corte = Math.max(this.ctx.currentTime + 0.03, r.t0);
+    const desde = r.desde + (corte - r.t0) / r.spt;
+    clearInterval(r.temporizador);
+    for (const n of this.activas) {
+      if (n.comienzo >= corte) { try { n.stop(); } catch { /* ya terminó */ } }
+    }
+    this.programarDesde(pieza, desde, corte, true);
+  }
+
+  /**
+   * Programa las notas desde el tick `desde`, que suena en el instante t0. Con
+   * `soloNuevas`, omite las que empezaron antes (siguen sonando de la versión anterior).
+   */
+  programarDesde(pieza, desde, t0, soloNuevas) {
     const ppq = pieza.config.ppq || 480;
     const spt = 60 / ((pieza.config.tempo || 100) * ppq);        // segundos por tick
     const eventos = pieza.pistas
       .flatMap((p) => p.notas.map((n) => ({ ...n, instrumento: p.instrumento })))
-      .filter((n) => n.inicio + n.duracion > desde)
+      .filter((n) => (soloNuevas ? n.inicio >= desde : n.inicio + n.duracion > desde))
       .sort((a, b) => a.inicio - b.inicio);
     const fin = Math.max(desde, ...pieza.pistas.map((p) => p.duracion || 0),
                          ...eventos.map((n) => n.inicio + n.duracion));
-    const t0 = this.ctx.currentTime + 0.08;
     let i = 0;
     const programar = () => {
       const limite = this.ctx.currentTime + ADELANTO;
