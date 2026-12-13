@@ -54,7 +54,7 @@
         </div>
       </div>
       <div id="lienzo-caja" class="lienzo-caja" tabindex="0"
-           aria-label="Piano roll: clic para poner una nota, arrastrar para moverla, borde derecho para alargarla, Suprimir para borrarla">
+           aria-label="Piano roll: clic para poner una nota, arrastrar para moverla, borde derecho para alargarla, Suprimir para borrarla; Inicio, Fin y flechas para moverse por la pieza">
         <canvas id="lienzo"></canvas>
       </div>
     </section>
@@ -127,9 +127,20 @@ coro</code></td><td>Un patrón guarda un trozo de música con un nombre; escribi
         <dt>Clic en el teclado</dt><dd>hace sonar esa nota</dd>
         <dt><kbd>Ctrl</kbd> + rueda</dt><dd>acerca o aleja; <kbd>Mayús</kbd> + rueda recorre en el tiempo</dd>
       </dl>
+
       <p>Si solo cambias la altura de una nota, cambia solo ese nombre en el código. Cualquier
         otro cambio reescribe el código completo; para volver atrás, usa <kbd>Deshacer</kbd>
         en la barra de abajo.</p>
+
+      <h3>Moverse por la pieza</h3>
+      <dl class="ayuda-atajos">
+        <dt>Franja bajo el piano roll</dt><dd>muestra la pieza entera; el recuadro es lo que se ve. Arrástralo, o haz clic donde quieras ir</dd>
+        <dt>Botón ⏮ o <kbd>Inicio</kbd></dt><dd>vuelve al principio; <kbd>Tocar</kbd> empieza desde ahí</dd>
+        <dt><kbd>Fin</kbd></dt><dd>va al final de la pieza</dd>
+        <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>un compás atrás o adelante; con <kbd>Mayús</kbd>, cuatro</dd>
+        <dt><kbd>RePág</kbd> <kbd>AvPág</kbd></dt><dd>una pantalla atrás o adelante</dd>
+      </dl>
+      <p>Al terminar de tocar, la vista vuelve al punto desde donde empezó.</p>
 
       <h3>Errores y avisos</h3>
       <ul class="ayuda-avisos">
