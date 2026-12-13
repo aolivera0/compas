@@ -67,8 +67,8 @@ coinciden. [Integrante 3] sigue con el camino de vuelta.
 
 **8. De MIDI a código (0:30).** Ir de MIDI a código fue lo más difícil. Compás
 reconoce los acordes, separa las voces y busca los compases que se repiten para
-ponerles nombre. Con una canción real de karaoke, de casi 1800 notas, el código pasa de
-707 líneas a 445, con 19 patrones y 39 repeticiones.
+ponerles nombre, y junta los silencios largos. Con una canción real de karaoke, de casi 1800 notas, el código pasa de
+707 líneas a 375, con 19 patrones y 50 repeticiones.
 
 **9. Pruebas (0:30).** Para comprobar que funciona hay 158 pruebas automáticas. La
 más importante es la ida y vuelta: pasar de código a MIDI y de vuelta a código da
