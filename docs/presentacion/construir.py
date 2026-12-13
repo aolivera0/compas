@@ -4,7 +4,8 @@ Pasos:
 1. Abre el servidor de Compás en un puerto libre y toma una captura del editor con el
    Himno de la Alegría (editor.png).
 2. Compila ejemplos/himno_alegria.cps para dibujar el piano roll de la portada.
-3. Pone los integrantes (la línea "Integrantes:" del README), resalta el código con el
+3. Cuenta las pruebas automáticas (pruebas/probar_*.py) para la diapositiva de pruebas.
+4. Pone los integrantes (la línea "Integrantes:" del README), resalta el código con el
    mismo resaltador del editor (web/editor.js) y guarda el PDF.
 
 Necesita Playwright con Chromium (pip install playwright; playwright install chromium).
@@ -53,6 +54,17 @@ def integrantes():
     return m.group(1).strip() if m else "(completar)"
 
 
+def contar_pruebas():
+    """Corre cada archivo de pruebas y cuenta las que pasan; falla si alguna no pasa."""
+    total = 0
+    for archivo in sorted((RAIZ / "pruebas").glob("probar_*.py")):
+        salida = subprocess.run([str(PY), str(archivo)], cwd=RAIZ, capture_output=True, text=True)
+        if salida.returncode != 0:
+            raise RuntimeError(f"{archivo.name} tiene pruebas que fallan:\n{salida.stdout}")
+        total += sum(1 for linea in salida.stdout.splitlines() if linea.startswith("ok"))
+    return total
+
+
 def captura_del_editor(navegador):
     puerto = puerto_libre()
     servidor = subprocess.Popen([str(PY), "-m", "compas", "servidor", "--puerto", str(puerto)],
@@ -81,6 +93,7 @@ def construir():
                         cwd=RAIZ, check=True, capture_output=True, text=True).stdout
     pieza = json.loads(ir)
     resaltador = (RAIZ / "web" / "editor.js").read_text(encoding="utf-8").replace("export ", "")
+    pruebas = contar_pruebas()
 
     with sync_playwright() as p:
         navegador = p.chromium.launch()
@@ -88,18 +101,19 @@ def construir():
         pagina = navegador.new_page(viewport={"width": 1280, "height": 720})
         pagina.goto((AQUI / "presentacion.html").as_uri())
         pagina.add_script_tag(content=resaltador)
-        pagina.evaluate("""([pieza, integrantes]) => {
+        pagina.evaluate("""([pieza, integrantes, pruebas]) => {
             for (const c of document.querySelectorAll('code.cps')) c.innerHTML = resaltar(c.textContent);
             document.querySelector('[data-integrantes]').textContent = integrantes;
+            document.querySelector('[data-pruebas]').textContent = pruebas;
             dibujarRollo(pieza, 8);
-        }""", [pieza, integrantes()])
+        }""", [pieza, integrantes(), pruebas])
         pagina.wait_for_load_state("networkidle")
         pagina.evaluate("document.fonts.ready")
         salida = RAIZ / "docs" / "presentacion.pdf"
         pagina.pdf(path=str(salida), width="1280px", height="720px", print_background=True,
                    prefer_css_page_size=True)
         navegador.close()
-    print(f"{salida.relative_to(RAIZ)} listo")
+    print(f"{salida.relative_to(RAIZ)} listo ({pruebas} pruebas)")
 
 
 if __name__ == "__main__":
