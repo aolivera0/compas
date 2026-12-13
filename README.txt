@@ -3,7 +3,7 @@ Lenguaje de dominio específico y editor bidireccional para componer,
 analizar y transformar música como código.
 
 Lenguajes de Programación 2026-2 - Universidad Nacional de Colombia
-Integrantes: (completar)
+Integrantes: Angel H. Olivera Pinzón, Santiago Suaza Montalvo, Juan Felipe Pastrana Ramirez
 
 
 1. REQUISITOS
@@ -111,5 +111,7 @@ reservados y no pueden usarse como nombres de patrón o de pista.
     docs/formato_json.md       formato de intercambio entre el editor y Python
     docs/presentacion.pdf      diapositivas de la sustentación; se rehacen con
                                python3 docs/presentacion/construir.py (necesita Playwright)
+    docs/presentacion/guion.md quién expone cada parte, qué dice y cuánto tarda
+                               (5 min de presentación y 3 de demostración)
     docs/semantica.md          qué significa cada construcción del lenguaje
     docs/plan_de_trabajo.md    reparto del trabajo, hitos y flujo con Git
