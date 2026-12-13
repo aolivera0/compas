@@ -294,7 +294,8 @@ export class PianoRoll {
       g.beginPath(); g.roundRect(x + 0.5, y + 0.5, w - 1, h - 1, r); g.stroke();
       g.setLineDash([]);
     }
-    if (this.grupo.has(n) && n !== this.seleccion) {
+    // El grupo solo se ve mientras haya una nota elegida (Escape lo quita también).
+    if (this.seleccion && this.grupo.has(n) && n !== this.seleccion) {
       g.strokeStyle = TINTA; g.lineWidth = 1.5;
       g.beginPath(); g.roundRect(x - 1, y - 1, w + 2, h + 2, r + 1); g.stroke();
     }
@@ -488,7 +489,7 @@ export class PianoRoll {
 
   teclas(e) {
     const n = this.seleccion;
-    if (e.key === "Escape") { this.seleccion = null; this.grupo = new Set(); this.dibujar(); return; }
+    if (e.key === "Escape") { this.seleccion = null; this.dibujar(); return; }
     if (!n) return;
     if (e.key === "Delete" || e.key === "Backspace") {
       e.preventDefault();

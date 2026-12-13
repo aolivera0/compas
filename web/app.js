@@ -196,7 +196,7 @@ function marcar() {
     }
   }
   if (rollo.seleccion?.origen) marcas.push({ ...rollo.seleccion.origen, clase: "m-elegida" });
-  const u = rollo.grupo.size ? estado.uso : null;
+  const u = rollo.seleccion && rollo.grupo.size ? estado.uso : null;
   if (u) marcas.push({ linea: u[0], columna: u[1], lineaFin: u[2], columnaFin: u[3], clase: "m-elegida" });
   const compases = new Set(estado.diagnosticos.filter((d) => d.tipo === "error" && d.compas)
     .map((d) => d.compas));
