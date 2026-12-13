@@ -8,9 +8,6 @@
 //   doble clic / Suprimir     borrarla
 //   flechas arriba y abajo    subirla o bajarla un semitono (Mayús: una octava)
 //   clic en la regla          poner el punto desde donde se toca
-// Desde el código: el cursor sobre una nota la elige; sobre un uso de patrón, una
-// transformación, un `repetir` o un crescendo, elige la primera nota que produce y
-// resalta las demás (elegirNota con `grupo`).
 //   clic en el teclado        escuchar la nota
 // Rueda: desplaza (Mayús: en el tiempo); Ctrl + rueda: zoom.
 
@@ -102,6 +99,9 @@ export class PianoRoll {
 
   elegirPista(i) { this.pistaElegida = i; this.dibujar(); }
 
+  // Desde el código: el cursor sobre una nota la elige; sobre un uso de patrón, una
+  // transformación, un `repetir` o un crescendo, elige la primera nota que produce y
+  // resalta las demás, que llegan en `grupo`.
   elegirNota(nota, desplazar = true, grupo = null) {
     this.seleccion = nota;
     this.grupo = new Set(grupo || []);
