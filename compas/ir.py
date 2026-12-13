@@ -21,6 +21,14 @@ class Origen:
     longitud: int = 1
     patron: str | None = None    # patrón del que viene la nota, si viene de uno
     transformada: bool = False   # pasó por transponer o invertir: su altura no es la escrita
+    # Lo que la hizo sonar donde suena, de afuera hacia adentro: usos de patrón,
+    # transformaciones, `repetir` y crescendos, como (línea, columna, línea final,
+    # columna final) del texto; el final no se incluye. Sirve para que el editor
+    # encuentre las notas que salen de un `transponer(...)` o de un patrón usado ahí.
+    usos: tuple = ()
+
+    def __post_init__(self):
+        self.usos = tuple(tuple(u) for u in self.usos)
 
     def a_json(self):
         d = {"linea": self.linea, "columna": self.columna, "longitud": self.longitud}
@@ -28,6 +36,8 @@ class Origen:
             d["patron"] = self.patron
         if self.transformada:
             d["transformada"] = True
+        if self.usos:
+            d["usos"] = [list(u) for u in self.usos]
         return d
 
 
